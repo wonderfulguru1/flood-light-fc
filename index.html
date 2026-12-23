@@ -31,7 +31,7 @@ header p{margin:0;max-width:64ch;color:var(--mut)}
 </style>
 <header><div class="wrap">
   <h1>Floodlight <span>FC</span></h1>
-  <p>Football by day or under the floodlights, with 130 clubs from ten leagues (Europe's top five plus the Eredivisie, Primeira Liga, Saudi Pro League, MLS and Brasileirão) and 74 national teams. Play a quick match, manage a club and a nation, rise as a player, referee the biggest games, or take your nation to the World Cup, Euros, Copa América, AFCON or Nations League.</p>
+  <p>Football by day or under the floodlights, with 268 clubs from eighteen leagues (Europe's top five, the Eredivisie, Primeira Liga, Saudi Pro League, MLS, Brasileirão and eight African leagues: Egypt, Morocco, Algeria, Tunisia, South Africa, Nigeria, Ghana and Tanzania) and 74 national teams. Play a quick match, manage a club and a nation, rise as a player, referee the biggest games, or take your nation to the World Cup, Euros, Copa América, AFCON or Nations League.</p>
 </div></header>
 
 <style>
@@ -117,6 +117,19 @@ svg.pface{vertical-align:middle;border-radius:10px;flex:none;margin-right:6px}
 #load{position:absolute;inset:0;z-index:60;display:grid;place-items:center;overflow:hidden;padding:12px;
   background:radial-gradient(120% 70% at 50% 115%,#1f6b34 0%,#0f3b1d 38%,#050b07 72%),#050b07}
 #load[hidden]{display:none}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.tabs button{padding:7px 12px;border-radius:16px;border:1px solid var(--line);background:#0f1f15;color:var(--ink);cursor:pointer;font:600 13px Barlow,sans-serif}.tabs button.on{background:var(--acc);color:#111;border-color:var(--acc)}
+.cmme{font-size:13px;color:var(--mut)}.cmme b{color:var(--acc)}
+.cmg{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:9px 10px;margin:6px 0;border:1px solid var(--line);border-radius:10px;background:#0f1f15}.cmg .em{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font:700 16px Teko,sans-serif;color:#fff}
+.cmg b{display:block;color:var(--ink)}.cmg span{font-size:12px;color:var(--mut)}.cmg button{margin:0;padding:7px 12px;width:auto}
+.cmwrap{display:grid;grid-template-columns:1fr 230px;gap:12px}@media(max-width:700px){.cmwrap{grid-template-columns:1fr}}
+.cmchat{height:300px;overflow:auto;background:#08130c;border:1px solid var(--line);border-radius:10px;padding:8px}.cmchat .cmm{margin:0 0 6px}
+.cmin{display:flex;gap:6px;margin-top:6px;align-items:stretch}.cmin input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#08130c;color:var(--ink);font:500 15px Barlow,sans-serif}.cmin button{margin:0;width:auto;padding:0 18px}
+#cm .sbtn{width:auto;margin:0;padding:6px 12px;font-size:13px}
+.cmm{font-size:14px;line-height:1.35}.cmm .who{font-weight:700;margin-right:6px}.cmm .ttl{font-size:10px;padding:1px 5px;border-radius:6px;background:#22352a;color:var(--acc);margin-right:5px}.cmm .tm{font-size:11px;color:var(--mut);margin-left:6px}
+.cmm.cms{color:var(--mut);font-style:italic;font-size:13px}.cmm.ch{background:#13241a;border:1px solid #2f5a3d;border-radius:8px;padding:6px 8px}.cmm.ch button{margin:4px 0 0;padding:5px 10px}
+.cmside h4{margin:4px 0 6px;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:1px}.cmside .row{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:14px;padding:3px 0}.cmside .row button{margin:0;padding:3px 8px;font-size:12px}
+.dotg{display:inline-block;width:8px;height:8px;border-radius:50%;background:#47d16c;margin-right:6px}
+.task{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:8px 10px;margin:6px 0;border:1px solid var(--line);border-radius:10px;background:#0f1f15}.task .pb{height:6px;border-radius:3px;background:#22352a;overflow:hidden;margin-top:5px}.task .pb i{display:block;height:100%;background:var(--acc)}.task button{margin:0;padding:7px 12px;width:auto}
 .rmrow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:8px 10px;margin:6px 0;border:1px solid var(--line);border-radius:10px;background:#0f1f15}
 .rmrow b{display:block;color:var(--ink);font-size:15px}.rmrow span{font-size:12px;color:var(--mut)}.rmrow button{margin:0;padding:8px 14px}
 .cust{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:start}
@@ -248,6 +261,7 @@ select,input[type=text],input[type=number]{height:44px;font-size:16px;background
           <button class="mode" id="mPlr"><b>Player career</b><span>Create a footballer, control only him, and earn a move to a bigger club.</span></button>
           <button class="mode" id="mWorld"><b>Open world career</b><span>Walk your player around the city: stadium, training, gym, street court, shop, agent and airport.</span></button>
           <button class="mode" id="mRef"><b>Referee career</b><span>You make the calls: fouls, cards, penalties. Rise to European nights and World Cup finals.</span></button>
+          <button class="mode" id="mCM"><b>Community</b><span>Join or create a group, chat, challenge other members to matches, complete daily tasks and collect rewards.</span></button>
           <button class="mode" id="mMP"><b>Online PvP & multiplayer</b><span>Play a friend online with a room code, or two to four players on one device (keyboard or gamepads), or online with a friend. Play against each other, or team up against the AI.</span></button>
           <button class="mode" id="mIntl"><b>International</b><span>World Cup, Euros, Copa América, AFCON or Nations League with your nation.</span></button>
         </div>
@@ -402,6 +416,14 @@ select,input[type=text],input[type=number]{height:44px;font-size:16px;background
         <button class="go alt" id="tExit">Save and exit to menu</button>
       </div>
     </div>
+    <div class="ov" id="cm" hidden>
+      <div class="card wide">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Community</h2><div class="cmme" id="cmMe"></div></div>
+        <div class="tabs" id="cmTabs"><button data-cmt="groups" class="on">Groups</button><button data-cmt="mine">My groups</button><button data-cmt="rewards">Rewards</button><button data-cmt="shop">Shop</button></div>
+        <div id="cmBody"><p class="note">Connecting…</p></div>
+        <button class="go alt" data-back>Back</button>
+      </div>
+    </div>
     <div class="ov" id="cpEd" hidden>
       <div class="card wide">
         <h2 id="cpT">Create a player</h2>
@@ -527,6 +549,7 @@ kbd{display:inline-block;min-width:26px;padding:1px 7px;margin-right:6px;border:
 <script src="clubs.js"></script>
 <script src="nations.js"></script>
 <script src="leagues2.js"></script>
+<script src="leagues3.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),cv=$('cv'),ctx=cv.getContext('2d');
@@ -665,9 +688,13 @@ const strength=ci=>{const x=clubXI(ci);return x.reduce((a,p)=>a+p.o,0)/x.length}
 const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
 /* national teams share the club format and live after the 96 clubs */
 const NCLUBS=CLUBS.length,CONFS=['UEFA','CONMEBOL','CONCACAF','CAF','AFC'],NATG=CONFS.map(c=>'National teams: '+c);
+const PH_NA=['M. Hassan','A. Benali','Y. El Amrani','K. Mansour','O. Haddad','S. Belkacem','H. Trabelsi','A. Ziani','R. Fathy','I. Bouzid','N. Saidi','T. Gharbi','M. Ait Ali','W. Abdelaziz','B. Rahmani','Z. Lahlou','F. Mejri','Y. Ouali','A. Mostafa','H. Chaouchi','E. Kamel','S. Jaziri','M. Ouahbi'],
+  PH_WA=['C. Okafor','E. Adeyemi','K. Asante','I. Bello','O. Nwosu','S. Ibrahim','K. Boateng','T. Eze','A. Ogunleye','Y. Musa','D. Owusu','F. Ansah','U. Chukwu','B. Adebayo','E. Agyemang','M. Sani','J. Opoku','N. Obi','P. Tetteh','A. Yusuf','G. Nnamdi','R. Amoako','L. Olatunji'],
+  PH_SE=['T. Mokoena','S. Dlamini','L. Nkosi','B. Zulu','K. Mahlangu','T. Mbatha','J. Shabani','H. Mwakyusa','R. Kibwana','A. Msuva','P. Mkhize','M. Sithole','Z. Khumalo','D. Mollel','F. Ngcobo','N. Mnyamani','E. Masoud','G. Kapama','V. Hlongwane','Y. Juma','C. Mabena','I. Mrisho','O. Sibiya'];
+const PHREG={'Egyptian Premier League':PH_NA,'Botola Pro (Morocco)':PH_NA,'Algerian Ligue 1':PH_NA,'Tunisian Ligue 1':PH_NA,'NPFL (Nigeria)':PH_WA,'Ghana Premier League':PH_WA,'Betway Premiership (South Africa)':PH_SE,'NBC Premier League (Tanzania)':PH_SE};
 const PHN=['K. Mensah','A. Diallo','J. Banda','T. Moyo','S. Okello','M. Kamara','P. Ndlovu','R. Soto','L. Vargas','D. Rojas','E. Mwale','F. Traoré','B. Phiri','C. Mendes','N. Achieng','O. Bangura','H. Salazar','I. Coulibaly','G. Mutua','V. Pereira'];
-if(CLUBS.length&&!CLUBS.natsLoaded){CLUBS.natsLoaded=1;for(const n of(window.NATIONS||[])){const x=n.slice();let k=0;x[6]=x[6].split(',').map(t=>t.startsWith('?:')?`${PHN[(hash(x[1])+(k++)*7)%PHN.length]}:${t.slice(2)}`:t).join(',');CLUBS.push(x)}}
-const NX0=(()=>{if(!CLUBS.x2Loaded&&window.CLUBS2){CLUBS.x2Loaded=CLUBS.length;let k=0;for(const c0 of window.CLUBS2){const x=c0.slice();x[6]=x[6].split(',').map(t=>t.startsWith('?:')?`${PHN[(hash(x[1])+(k++)*7)%PHN.length]}:${t.slice(2)}`:t).join(',');CLUBS.push(x)}for(const lg of window.LEAGUES2||[])if(!LEAGUES.includes(lg))LEAGUES.push(lg)}return CLUBS.x2Loaded||CLUBS.length})();
+if(CLUBS.length&&!CLUBS.natsLoaded){CLUBS.natsLoaded=1;for(const n of(window.NATIONS||[])){const x=n.slice();let k=0;const PP=PHREG[x[0]]||PHN;x[6]=x[6].split(',').map(t=>t.startsWith('?:')?`${PP[(hash(x[1])+(k++)*7)%PP.length]}:${t.slice(2)}`:t).join(',');CLUBS.push(x)}}
+const NX0=(()=>{if(!CLUBS.x2Loaded&&window.CLUBS2){CLUBS.x2Loaded=CLUBS.length;let k=0;for(const c0 of window.CLUBS2){const x=c0.slice();const PP=PHREG[x[0]]||PHN;x[6]=x[6].split(',').map(t=>t.startsWith('?:')?`${PP[(hash(x[1])+(k++)*7)%PP.length]}:${t.slice(2)}`:t).join(',');CLUBS.push(x)}for(const lg of window.LEAGUES2||[])if(!LEAGUES.includes(lg))LEAGUES.push(lg)}return CLUBS.x2Loaded||CLUBS.length})();
 const isClub=i=>i<NCLUBS||i>=NX0,ALLC=CLUBS.map((c,i)=>i).filter(isClub);
 const natsOf=cf=>{const r=[];for(let i=NCLUBS;i<NX0;i++)if(CLUBS[i][0]=='National teams: '+cf)r.push(i);return r};
 const natConf=ci=>CLUBS[ci][0].replace('National teams: ','');
@@ -1971,7 +1998,7 @@ function hud(){if(G){const w=!!(G.mgrW&&scr=='play');if($('spdB').hidden==w)$('s
   else{$('whoL').textContent=G.me>=0?'You are':'Controlling';$('who').textContent=`#${cp.no} ${cp.n} (${cp.o})`}$('tick').textContent=tick;
   for(const t of[0,1]){$('n'+t).textContent=G.pvn&&G.pvn[t]?`${TEAM[t].short} · ${G.pvn[t]}`:TEAM[t].short;$('c'+t).style.background=TEAM[t].col;$('c'+t).style.borderColor=TEAM[t].dk}
 }
-const OVS=['cpEd','cust','mp','press','subs','menu','quick','newMgr','newPlr','newRef','newWorld','newTour','tour','hub','squad','pause','end','cer','wpanel'];
+const OVS=['cm','cpEd','cust','mp','press','subs','menu','quick','newMgr','newPlr','newRef','newWorld','newTour','tour','hub','squad','pause','end','cer','wpanel'];
 function show(id){for(const o of OVS)$(o).hidden=o!==id;
   // match settings appear only where a match is set up: quick match and the career hub
   const mo=$('matchOpts');if(mo){const slot=id=='quick'?$('qOptsSlot'):id=='hub'&&ACT?$('hOptsSlot'):$('optsPark');if(mo.parentNode!==slot)slot.appendChild(mo)}}
@@ -1980,7 +2007,7 @@ function matchRating(p,won,draw,conceded){
   return Math.round(cl(r,3,10)*10)/10;
 }
 function end(){
-  rainOff();whistle(.9);const[a,c]=G.sc,s=G.st,pt=s[0].po+s[1].po||1;
+  cmMatchEnd();rainOff();whistle(.9);const[a,c]=G.sc,s=G.st,pt=s[0].po+s[1].po||1;
   VO.busy=false;VO.last=0;say(`And there's the final whistle! ${a==c?`It finishes all square, ${a}–${c}.`:`${TEAM[a>c?0:1].name} win ${Math.max(a,c)}–${Math.min(a,c)}.`}`,{clip:'full',prio:2});
   scr='end';if(G.hx)mpEndHost();
   $('rh').textContent=G.pvn?(a==c?`${G.pvn[0]} and ${G.pvn[1]} draw`:`${G.pvn[a>c?0:1]} wins!`):a>c?`${TEAM[0].name} win`:a<c?`${TEAM[1].name} win`:'Honours even';
@@ -2240,9 +2267,10 @@ function openHub(tab){
   $('hubT').textContent=isM?cn:isR?ACT.ref.name:ACT.player.name;
   $('hubS').textContent=isM?`Manager · ${ACT.league} · Season ${yr}`:isR?`Referee · ${ACT.league} · Season ${yr}`:`${['Striker','Winger','Midfielder','Defender'][['FWD','WNG','MID','DEF'].indexOf(ACT.player.pos)]} · ${cn} · ${ACT.league} · age ${ACT.player.age}${ACT.player.nat!=null?' · '+CLUBS[ACT.player.nat][1]:''}`;
   $('hubR').innerHTML=isM?`<div class="big">${money(ACT.budget)}</div>transfer budget`:isR?`<div class="big">${ACT.ref.rating.toFixed(1)}</div>referee rating`:`<div class="big">${ACT.player.o}</div>overall rating`;
-  const tabs=isM?[['next','Next match'],['latest','Latest'],['table','Table'],['europe','Europe'],['fixtures','Fixtures'],['squad','Squad'],['market','Transfers'],['scorers','Top scorers']]
-    :isR?[['next','Next match'],['latest','Latest'],['table','Table'],['europe','Europe'],['profile','Profile'],['scorers','Top scorers']]
-    :[['next','Next match'],['latest','Latest'],['table','Table'],['europe','Europe'],['fixtures','Fixtures'],['profile','Profile'],['scorers','Top scorers']];
+  const CT=PHREG[ACT.league]?'Africa':'Europe';
+  const tabs=isM?[['next','Next match'],['latest','Latest'],['table','Table'],['europe',CT],['fixtures','Fixtures'],['squad','Squad'],['market','Transfers'],['scorers','Top scorers']]
+    :isR?[['next','Next match'],['latest','Latest'],['table','Table'],['europe',CT],['profile','Profile'],['scorers','Top scorers']]
+    :[['next','Next match'],['latest','Latest'],['table','Table'],['europe',CT],['fixtures','Fixtures'],['profile','Profile'],['scorers','Top scorers']];
   $('tabs').innerHTML=tabs.map(([k,n])=>`<button data-tab="${k}" class="${k==hubTab?'on':''}">${n}</button>`).join('');
   $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{swapSel=-1;openHub(b.dataset.tab)});
   const B=$('hubBody');let h='';const f=isR?null:myFix(),eu=!ACT.over&&euroDue()&&userComp(),dcu=!eu&&dcMine(),ib=!ACT.over&&ibDue()&&ibCalled(),inj=meInjured();
@@ -2719,7 +2747,9 @@ $('tGo').onclick=()=>{ACT=null;TOUR=makeTour($('tk').value,+$('tn').value,{});sa
 /* ---------- European competitions ---------- */
 const COMPS=[['UCL','Champions League','#4f7dff',{'Premier League':5,'La Liga':5,'Serie A':5,'Bundesliga':5,'Ligue 1':4}],
  ['UEL','Europa League','#ff8a1c',{'Premier League':3,'La Liga':3,'Serie A':4,'Bundesliga':3,'Ligue 1':3}],
- ['UECL','Conference League','#2fc463',{'Premier League':3,'La Liga':3,'Serie A':3,'Bundesliga':3,'Ligue 1':4}]];
+ ['UECL','Conference League','#2fc463',{'Premier League':3,'La Liga':3,'Serie A':3,'Bundesliga':3,'Ligue 1':4}],
+ ['CAFCL','CAF Champions League','#c9a227',{'Egyptian Premier League':2,'Botola Pro (Morocco)':2,'Algerian Ligue 1':2,'Tunisian Ligue 1':2,'Betway Premiership (South Africa)':2,'NPFL (Nigeria)':2,'Ghana Premier League':2,'NBC Premier League (Tanzania)':2}],
+ ['CAFCC','CAF Confederation Cup','#2fb5a0',{'Egyptian Premier League':2,'Botola Pro (Morocco)':2,'Algerian Ligue 1':2,'Tunisian Ligue 1':2,'Betway Premiership (South Africa)':2,'NPFL (Nigeria)':2,'Ghana Premier League':2,'NBC Premier League (Tanzania)':2}]];
 const RNDS=['Group matchday 1','Group matchday 2','Group matchday 3','Round of 16','Quarter-final','Semi-final','Final'];
 const RNDS_OLD=['Group matchday 1','Group matchday 2','Group matchday 3','Quarter-final','Semi-final','Final'];
 const RNDS2=['Group matchday 1','Group matchday 2','Group matchday 3','Round of 16, 1st leg','Round of 16, 2nd leg','Quarter-final, 1st leg','Quarter-final, 2nd leg','Semi-final, 1st leg','Semi-final, 2nd leg','Final'];
@@ -2761,7 +2791,9 @@ const DCUPS={'Premier League':[['FA Cup','ko','#c8102e'],['EFL Cup','ko','#00a86
   'Serie A':[['Coppa Italia','ko','#009246'],['Supercoppa Italiana','super','#2b6cff']],'Bundesliga':[['DFB-Pokal','ko','#d4af37'],['DFL-Supercup','super','#c8102e']],
   'Ligue 1':[['Coupe de France','ko','#2b6cff'],['Trophée des Champions','super','#c8102e']],'Eredivisie':[['KNVB Cup','ko','#ff7a1a'],['Johan Cruyff Shield','super','#c8102e']],
   'Primeira Liga':[['Taça de Portugal','ko','#c8102e'],['Taça da Liga','ko','#2b6cff'],['Supertaça','super','#d4af37']],'Saudi Pro League':[["King's Cup",'ko','#0b7a3b'],['Saudi Super Cup','super','#d4af37']],
-  'MLS':[['U.S. Open Cup','ko','#c8102e']],'Brasileirão':[['Copa do Brasil','ko','#009246'],['Supercopa do Brasil','super','#d4af37']]};
+  'MLS':[['U.S. Open Cup','ko','#c8102e']],'Egyptian Premier League':[['Egypt Cup','ko','#c8102e'],['Egyptian Super Cup','super','#d4af37']],'Botola Pro (Morocco)':[['Moroccan Throne Cup','ko','#c8102e']],
+  'Algerian Ligue 1':[['Algerian Cup','ko','#007a3d'],['Algerian Super Cup','super','#d4af37']],'Tunisian Ligue 1':[['Tunisian Cup','ko','#c8102e'],['Tunisian Super Cup','super','#d4af37']],
+  'Betway Premiership (South Africa)':[['Nedbank Cup','ko','#00843d'],['Carling Knockout','ko','#c8102e'],['MTN8','ko','#f2c500']],'NPFL (Nigeria)':[['President Federation Cup','ko','#007a3d']],'Ghana Premier League':[['Ghana FA Cup','ko','#c8102e']],'NBC Premier League (Tanzania)':[['CRDB Federation Cup','ko','#1e5aa8'],['Community Shield','super','#d4af37']],'Brasileirão':[['Copa do Brasil','ko','#009246'],['Supercopa do Brasil','super','#d4af37']]};
 const koName=n=>n==2?'Final':n==4?'Semi-final':n==8?'Quarter-final':n==16?'Round of 16':n==32?'Round of 32':`Round of ${n}`;
 function makeDC(){const lg=ACT.league,ids=lgClubs(lg),N=ACT.fx.length,cups=[],prev=(ACT.dcPrev||{})[lg];
   (DCUPS[lg]||[]).forEach(([name,type,col],k)=>{
@@ -2998,7 +3030,7 @@ function anthemBuild(){const A=AC,t0=A.currentTime+.15,master=A.createGain();mas
   ANTH.end=t+2.2;master.gain.setValueAtTime(.0001,t0);master.gain.exponentialRampToValueAtTime(1.2,t0+.6);master.gain.setValueAtTime(1.2,ANTH.end-1.6);master.gain.linearRampToValueAtTime(0,ANTH.end);
   setTimeout(()=>{if(ANTH.master===master)anthemStop(true)},(ANTH.end-A.currentTime+.5)*1000)}
 function anthemStop(quiet){if(!ANTH.on)return;const m=ANTH.master,A=AC;ANTH.on=false;ANTH.master=null;try{if(!quiet){m.gain.cancelScheduledValues(A.currentTime);m.gain.setTargetAtTime(0,A.currentTime,.35)}setTimeout(()=>{for(const o of ANTH.nodes)try{o.stop()}catch(e){}ANTH.nodes=[];try{m.disconnect()}catch(e){}},1400)}catch(e){}}
-const isUCL=()=>!!(G&&/Champions League/i.test(G.comp||''));
+const isUCL=()=>!!(G&&/Champions League/i.test(G.comp||'')&&!/CAF/.test(G.comp||''));
 
 /* ---------- crowd noise (Web Audio, generated live: murmur, swells, oohs, groans, roars, boos, clapping) ---------- */
 const CR={on:false,nodes:null,ex:.3,nextClap:12,buf:null};
@@ -3407,6 +3439,96 @@ $('cuBack').onclick=()=>show(CU&&CU.mode=='cp'?'cpEd':CU&&CU.mode=='edit'?'hub':
 $('cuGo').onclick=()=>{const lk=Object.assign({},CU.lk);lk.no=cl(Math.round(+$('cuNo').value||lk.no),1,99);lk.cel=$('cuCel').value;
   if(CU.mode=='cp'){CPD.look=lk;CPD.no=lk.no;$('cpNo').value=lk.no;show('cpEd');cpHead();return}
   if(CU.mode=='new'){newCareer('plr',lk)}else{ACT.player.look=lk;feed('Club',`${ACT.player.name} shows off a new look and will wear number ${lk.no}.`);saveCareer();openHub('profile')}};
+/* ---------- community: groups, chat, challenges, rewards ---------- */
+const CMT={login:['Open the Community',1,25],play:['Play a match',1,50],goals:['Score 3 goals',3,75],win:['Win a match',1,75],chat:['Send 3 messages in a group',3,30],pvp:['Play an online match against someone',1,100]};
+const CMSHOP=[['t','Rookie',0],['t','Baller',200],['t','Captain',500],['t','Maestro',900],['t','Legend',1500],['t','GOAT',3000],['c','#ffe14d',150],['c','#58d0ff',150],['c','#ff7ab6',150],['c','#7cff8a',150]];
+const CMCOL=['#d33a2c','#2a6fdb','#1f9d55','#f0a020','#7d3cc8','#e0457b','#16a3a3','#3a3a3a'];
+let CM={tab:'groups',gid:null,prof:null,unsub:[],room:null,groups:[],members:[],chat:[],online:[],q:''};
+const cmToday=()=>new Date().toISOString().slice(0,10);
+const cmLvl=xp=>Math.floor(Math.sqrt((xp||0)/60))+1;
+function cmProfDef(){return{coins:0,xp:0,streak:0,lastDaily:'',groups:[],tasks:{d:'',c:{},got:{}},owned:['t:Rookie'],title:'Rookie',col:'',n:UNAME||'Player'}}
+async function cmLoadProf(){if(!DB||!UID)return null;if(CM.prof)return CM.prof;try{const sn=await Promise.race([DB.doc(`data/users/${UID}/cmprofile`).get(),new Promise(r=>setTimeout(()=>r(null),9000))]);CM.prof=Object.assign(cmProfDef(),sn&&sn.exists?sn.data():{})}catch(e){CM.prof=cmProfDef()}
+  const P=CM.prof;P.tasks=Object.assign({d:'',c:{},got:{}},P.tasks||{});if(P.tasks.d!=cmToday())P.tasks={d:cmToday(),c:{},got:{}};P.groups=[...(P.groups||[])];P.owned=[...(P.owned||['t:Rookie'])];return P}
+let cmSaving=false,cmDirty=false;
+async function cmSave(){const P=CM.prof;if(!P||!DB||!UID)return;if(cmSaving){cmDirty=true;return}cmSaving=true;try{await DB.doc(`data/users/${UID}/cmprofile`).set(JSON.parse(JSON.stringify(Object.assign({},P,{n:UNAME||P.n}))))}catch(e){}cmSaving=false;if(cmDirty){cmDirty=false;cmSave()}}
+// progress on daily tasks; matches anywhere in the game count
+async function cmTask(k,n){if(!DB||!UID)return;const P=await cmLoadProf();if(!P)return;if(P.tasks.d!=cmToday())P.tasks={d:cmToday(),c:{},got:{}};P.tasks.c[k]=(P.tasks.c[k]||0)+(n||1);cmSave();if(!$('cm').hidden)cmDraw()}
+async function cmEarn(coins,xp,why){const P=await cmLoadProf();if(!P)return;const l0=cmLvl(P.xp);P.coins+=coins;P.xp+=xp;cmSave();if(G&&scr=='play'||scr=='end'){msg(`+${coins} coins${why?' · '+why:''}`);if(G)G.mt=2.5}
+  if(cmLvl(P.xp)>l0&&CM.gid)cmPost({k:'sys',txt:`${UNAME} reached level ${cmLvl(P.xp)}!`});cmPts(Math.round(xp/5))}
+async function cmPts(n){const P=CM.prof;if(!P||!n)return;for(const gid of P.groups.slice(0,8)){try{const ref=DB.doc(`cmgroups/${gid}/members/${UID}`),sn=await ref.get();if(sn.exists){await ref.update({pts:(sn.data().pts||0)+n,n:UNAME,title:P.title});cmGroupTotals(gid)}}catch(e){}}}
+async function cmGroupTotals(gid){try{const ms=await DB.collection(`cmgroups/${gid}/members`).get();let pts=0;ms.docs.forEach(d=>pts+=+d.data().pts||0);await DB.doc(`cmgroups/${gid}`).update({pts,members:ms.size})}catch(e){}}
+// end of any match: coins and task progress for the player's side
+function cmMatchEnd(){try{if(!G||G.hl||G.bg||!DB||!UID)return;const me=G.gst?1:0,[a,b]=G.sc,my=me?b:a,th=me?a:b;const res=my>th?'win':my==th?'draw':'loss';
+  cmTask('play');if(my)cmTask('goals',my);if(res=='win')cmTask('win');if(G.mpk=='online'||G.gst)cmTask('pvp');
+  cmEarn((res=='win'?50:res=='draw'?20:10)+my*5,res=='win'?40:20,res=='win'?'win bonus':'match played');
+  if((G.mpk=='online'||G.gst)&&CM.chal&&CM.chal.gid){const C=CM.chal;CM.chal=null;cmPost({k:'res',txt:`${UNAME} ${res=='win'?'beat':res=='draw'?'drew with':'lost to'} ${C.vs} ${my}–${th}`},C.gid)}}catch(e){}}
+function cmCan(){return !!(DB&&UID)}
+async function openCM(){show('cm');CM.tab=CM.tab||'groups';$('cmBody').innerHTML='<p class="note">Connecting…</p>';
+  if(!cmCan()){$('cmBody').innerHTML='<p>The Community needs the game to be open on claude.ai while you are signed in, so groups, chat and rewards can be saved and shared. It is not available in this view.</p>';return}
+  const P=await cmLoadProf();if(P.tasks.c.login==null){P.tasks.c.login=1;cmSave()}
+  if(!CM.gsub){CM.gsub=DB.collection('cmgroups').orderBy('pts','desc').limit(200).onSnapshot(sn=>{CM.groups=sn.docs.map(d=>({id:d.id,...d.data()}));if(!$('cm').hidden)cmDraw()},()=>{})}
+  cmDraw()}
+function cmHead(){const P=CM.prof;if(!P)return;$('cmMe').innerHTML=`${esc(UNAME||'Player')} · <span style="color:var(--acc)">${esc(P.title)}</span> · level <b>${cmLvl(P.xp)}</b> · <b>${P.coins}</b> coins`}
+function cmDraw(){cmHead();document.querySelectorAll('#cmTabs [data-cmt]').forEach(b=>b.classList.toggle('on',b.dataset.cmt==(CM.gid&&CM.tab=='group'?'mine':CM.tab)));const B=$('cmBody'),P=CM.prof;if(!P)return;
+  if(CM.tab=='groups'){const q=CM.q.toLowerCase(),gs=CM.groups.filter(g=>!q||String(g.name||'').toLowerCase().includes(q));
+    B.innerHTML=`<div class="opts" style="margin:0"><label>Search groups<input type="text" id="cmQ" value="${esc(CM.q)}" placeholder="Group name"></label></div>
+    <details ${CM.groups.length?'':'open'} style="margin:8px 0"><summary style="cursor:pointer;font-weight:700">Create a group</summary><div class="opts" style="margin:8px 0 0"><label>Name<input type="text" id="cmGN" maxlength="24" placeholder="e.g. Lagos Ballers"></label><label>Motto<input type="text" id="cmGM" maxlength="60" placeholder="What is your group about?"></label></div>
+    <div class="sw" id="cmGC" style="margin:8px 0">${CMCOL.map((c,i)=>`<button style="background:${c}" class="${i==(CM.gc||0)?'on':''}" data-gc="${i}" aria-label="colour ${i+1}"></button>`).join('')}</div><button class="go" id="cmGCreate">Create group</button></details>
+    <h3 style="margin:10px 0 2px">${gs.length?'Groups':'No groups yet'}</h3>${gs.length?'':'<p class="note">Be the first: create a group and invite your friends.</p>'}
+    ${gs.map((g,i)=>`<div class="cmg"><div class="em" style="background:${CMCOL[g.col|0]||CMCOL[0]}">${esc(String(g.name||'?').slice(0,2).toUpperCase())}</div><div><b>#${i+1} ${esc(String(g.name||'Group').slice(0,24))}</b><span>${esc(String(g.motto||'').slice(0,60))}${g.motto?' · ':''}${+g.members||1} member${(+g.members||1)>1?'s':''} · ${+g.pts||0} pts · by ${esc(String(g.ownerName||'').slice(0,16))}</span></div>${P.groups.includes(g.id)?`<button class="go alt" data-gopen="${esc(g.id)}">Open</button>`:`<button class="go" data-gjoin="${esc(g.id)}">Join</button>`}</div>`).join('')}`;
+    $('cmQ').oninput=()=>{CM.q=$('cmQ').value;const pos=$('cmQ').selectionStart;cmDraw();$('cmQ').focus();$('cmQ').setSelectionRange(pos,pos)};
+    B.querySelectorAll('[data-gc]').forEach(b=>b.onclick=()=>{CM.gc=+b.dataset.gc;B.querySelectorAll('[data-gc]').forEach(x=>x.classList.toggle('on',x===b))});
+    $('cmGCreate').onclick=cmCreate;B.querySelectorAll('[data-gjoin]').forEach(b=>b.onclick=()=>cmJoin(b.dataset.gjoin));B.querySelectorAll('[data-gopen]').forEach(b=>b.onclick=()=>cmOpenGroup(b.dataset.gopen))}
+  else if(CM.tab=='mine'){const mine=CM.groups.filter(g=>P.groups.includes(g.id));B.innerHTML=mine.length?mine.map(g=>`<div class="cmg"><div class="em" style="background:${CMCOL[g.col|0]||CMCOL[0]}">${esc(String(g.name||'?').slice(0,2).toUpperCase())}</div><div><b>${esc(String(g.name||'Group').slice(0,24))}</b><span>${+g.members||1} members · ${+g.pts||0} pts</span></div><button class="go" data-gopen="${esc(g.id)}">Open</button></div>`).join(''):'<p>You have not joined a group yet. Find one under Groups, or create your own.</p>';
+    B.querySelectorAll('[data-gopen]').forEach(b=>b.onclick=()=>cmOpenGroup(b.dataset.gopen))}
+  else if(CM.tab=='group')cmDrawGroup();
+  else if(CM.tab=='rewards'){const T=P.tasks,day=P.lastDaily==cmToday(),st=P.lastDaily==new Date(Date.now()-864e5).toISOString().slice(0,10)?P.streak+1:1,dr=50+25*Math.min(st-1,6);
+    B.innerHTML=`<div class="task"><div><b>Daily reward</b><div class="note">${day?`Claimed. Come back tomorrow for day ${P.streak+1} of your streak.`:`Day ${st} of your streak: ${dr} coins. Claim every day for bigger rewards.`}</div></div><button class="go" id="cmDaily" ${day?'disabled':''}>${day?'Claimed':'Claim '+dr}</button></div>
+    <h3 style="margin:12px 0 2px">Today's tasks</h3>${Object.entries(CMT).map(([k,[t,need,rw]])=>{const c=Math.min(need,T.c[k]||0),done=c>=need,got=T.got[k];return`<div class="task"><div><b>${t}</b> <span class="note">· ${rw} coins</span><div class="pb"><i style="width:${c/need*100}%"></i></div><span class="note">${c}/${need}</span></div><button class="go${got?' alt':''}" data-tk="${k}" ${!done||got?'disabled':''}>${got?'Done':done?'Collect':'In progress'}</button></div>`}).join('')}
+    <p class="note">Matches in any mode count: quick matches, careers and online games. Wins and goals earn coins and experience, and experience raises your level and your groups' points.</p>`;
+    $('cmDaily').onclick=()=>{if(P.lastDaily==cmToday())return;P.streak=st;P.lastDaily=cmToday();cmEarn(dr,20,'daily reward');cmDraw()};
+    B.querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{const k=b.dataset.tk;if(T.got[k])return;T.got[k]=1;cmEarn(CMT[k][2],15,CMT[k][0]);cmDraw()})}
+  else if(CM.tab=='shop'){B.innerHTML=`<p class="note">Spend your coins on a title and a name colour. They show next to your name in group chats.</p>`+CMSHOP.map(([k,v,cost])=>{const id=k+':'+v,own=P.owned.includes(id)||cost==0,on=k=='t'?P.title==v:P.col==v;return`<div class="task"><div>${k=='t'?`<b>Title: ${v}</b>`:`<b style="color:${v}">Name colour</b> <span class="dotg" style="background:${v}"></span>`}<div class="note">${own?'Owned':cost+' coins'}</div></div><button class="go${on?' alt':''}" data-buy="${esc(id)}" ${on||(!own&&P.coins<cost)?'disabled':''}>${on?'Using':own?'Use':'Buy'}</button></div>`}).join('');
+    B.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const id=b.dataset.buy,[k,v]=[id.slice(0,1),id.slice(2)],it=CMSHOP.find(x=>x[0]==k&&x[1]==v);if(!it)return;if(!P.owned.includes(id)&&it[2]>0){if(P.coins<it[2])return;P.coins-=it[2];P.owned.push(id)}if(k=='t')P.title=v;else P.col=v;cmSave();cmDraw()})}}
+async function cmCreate(){const name=unameClean($('cmGN').value).slice(0,24),motto=String($('cmGM').value||'').replace(/\s+/g,' ').trim().slice(0,60);if(name.length<3){$('cmGN').focus();$('cmGN').placeholder='At least 3 characters';return}
+  const P=CM.prof;if(P.groups.length>=8){alertMsg('You can be in up to 8 groups. Leave one first.');return}
+  try{const ref=DB.collection('cmgroups').doc();await ref.set({name,motto,col:CM.gc||0,ownerId:UID,ownerName:UNAME||'Player',t:Date.now(),pts:0,members:1});await DB.doc(`cmgroups/${ref.id}/members/${UID}`).set({n:UNAME||'Player',t:Date.now(),pts:0,title:P.title,role:'owner'});
+    P.groups.push(ref.id);cmSave();cmPost({k:'sys',txt:`${UNAME} created the group. Welcome!`},ref.id);cmOpenGroup(ref.id)}catch(e){alertMsg(e&&e.code=='quota_exceeded'?'The community is full right now.':'Could not create the group. You may only have view access to this game.')}}
+async function cmJoin(gid){const P=CM.prof;if(P.groups.includes(gid))return cmOpenGroup(gid);if(P.groups.length>=8){alertMsg('You can be in up to 8 groups. Leave one first.');return}
+  try{await DB.doc(`cmgroups/${gid}/members/${UID}`).set({n:UNAME||'Player',t:Date.now(),pts:0,title:P.title,role:'member'});P.groups.push(gid);cmSave();cmGroupTotals(gid);cmPost({k:'sys',txt:`${UNAME} joined the group.`},gid);cmOpenGroup(gid)}catch(e){alertMsg('Could not join the group. You may only have view access to this game.')}}
+async function cmLeave(gid){const P=CM.prof;try{await DB.doc(`cmgroups/${gid}/members/${UID}`).delete()}catch(e){}P.groups=P.groups.filter(x=>x!=gid);cmSave();cmPost({k:'sys',txt:`${UNAME} left the group.`},gid);cmGroupTotals(gid);cmCloseGroup();CM.tab='groups';cmDraw()}
+function alertMsg(t){const B=$('cmBody');const p=document.createElement('p');p.className='note';p.style.color='#ff9a8a';p.textContent=t;B.prepend(p);setTimeout(()=>p.remove(),5000)}
+function cmCloseGroup(){for(const u of CM.unsub)try{u()}catch(e){}CM.unsub=[];if(CM.room){try{CM.room.leave()}catch(e){}CM.room=null}CM.gid=null;CM.chat=[];CM.members=[];CM.online=[]}
+async function cmOpenGroup(gid){cmCloseGroup();CM.gid=gid;CM.tab='group';cmDraw();
+  CM.unsub.push(DB.collection(`cmgroups/${gid}/chat`).orderBy('t','desc').limit(80).onSnapshot(sn=>{CM.chat=sn.docs.map(d=>({id:d.id,...d.data()})).reverse();if(CM.tab=='group'&&CM.gid==gid)cmDrawChat()},()=>{}));
+  CM.unsub.push(DB.collection(`cmgroups/${gid}/members`).orderBy('pts','desc').limit(300).onSnapshot(sn=>{CM.members=sn.docs.map(d=>({id:d.id,...d.data()}));if(CM.tab=='group'&&CM.gid==gid)cmDrawSide()},()=>{}));
+  const room=await mpRoom();if(room&&room.join&&CM.gid==gid){try{const r=await room.join('cmg-'+gid.toLowerCase().replace(/[^a-z0-9_.-]/g,'').slice(0,40));if(CM.gid!=gid){r.leave();return}CM.room=r;r.presence({n:UNAME||'Player',u:UID,s:'online'}).catch(()=>{});CM.unsub.push(r.onPeers(ch=>{CM.online=ch.peers.filter(p=>p.presence&&p.presence.u).map(p=>({u:String(p.presence.u),n:String(p.presence.n||'Player').slice(0,16),me:p.isMe}));cmDrawSide()},()=>{}))}catch(e){}}}
+function cmDrawGroup(){const g=CM.groups.find(x=>x.id==CM.gid)||{name:'Group'},B=$('cmBody'),own=g.ownerId==UID;
+  B.innerHTML=`<div class="cmg" style="margin-top:0"><div class="em" style="background:${CMCOL[g.col|0]||CMCOL[0]}">${esc(String(g.name||'?').slice(0,2).toUpperCase())}</div><div><b>${esc(String(g.name||'Group').slice(0,24))}</b><span>${esc(String(g.motto||'').slice(0,60))}</span></div><button class="go alt sbtn" id="cmLeave">${own?'Leave (you own it)':'Leave'}</button></div>
+  <div class="cmwrap"><div><div class="cmchat" id="cmChat"></div><div class="cmin"><input type="text" id="cmMsg" maxlength="200" placeholder="Say something to the group…"><button class="go" id="cmSend">Send</button></div>
+  <button class="go alt sbtn" id="cmOpenCh" style="margin-top:8px">Post an open challenge (anyone can accept)</button></div><div class="cmside" id="cmSide"></div></div>`;
+  $('cmSend').onclick=cmSendMsg;$('cmMsg').onkeydown=e=>{e.stopPropagation();if(e.key=='Enter')cmSendMsg()};$('cmLeave').onclick=()=>cmLeave(CM.gid);$('cmOpenCh').onclick=()=>cmChallenge(null,null);cmDrawChat();cmDrawSide()}
+function cmName(m){return`<span class="who" style="color:${/^#[0-9a-f]{6}$/i.test(m.col||'')?m.col:'var(--ink)'}">${esc(String(m.n||'Player').slice(0,16))}</span>`}
+function cmDrawChat(){const box=$('cmChat');if(!box)return;const atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<40;
+  box.innerHTML=CM.chat.length?CM.chat.map(m=>{const tm=new Date(+m.t||0).toTimeString().slice(0,5),txt=esc(String(m.txt||'').slice(0,200));
+    if(m.k=='sys'||m.k=='res')return`<div class="cmm cms">${m.k=='res'?'🏆 ':''}${txt}<span class="tm">${tm}</span></div>`;
+    if(m.k=='ch'){const mine=m.by==UID,forMe=!m.to||m.to==UID,open=Date.now()-(+m.t||0)<10*60e3&&!m.taken;return`<div class="cmm ch">⚔️ ${cmName(m)} ${m.to?`challenges <b>${esc(String(m.toN||'').slice(0,16))}</b>`:'posted an open challenge'}<span class="tm">${tm}</span><br>${mine?`<span class="note">${m.taken?'Accepted':open?'Waiting in your room…':'Expired'}</span>`:open&&forMe?`<button class="go sbtn" data-acc="${esc(m.id)}">Accept and play</button>`:`<span class="note">${m.taken?'Accepted':'Expired'}</span>`}</div>`}
+    return`<div class="cmm">${m.title?`<span class="ttl">${esc(String(m.title).slice(0,10))}</span>`:''}${cmName(m)}${txt}<span class="tm">${tm}</span></div>`}).join(''):'<div class="cmm cms">No messages yet. Say hello!</div>';
+  box.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>cmAccept(b.dataset.acc));if(atEnd||!box.dataset.init){box.scrollTop=box.scrollHeight;box.dataset.init=1}}
+function cmDrawSide(){const sd=$('cmSide');if(!sd)return;const on=new Map(CM.online.map(o=>[o.u,o]));
+  sd.innerHTML=`<h4>Online now (${on.size})</h4>${[...on.values()].map(o=>`<div class="row"><span><span class="dotg"></span>${esc(o.n)}${o.u==UID?' (you)':''}</span>${o.u!=UID?`<button class="go sbtn" data-chal="${esc(o.u)}" data-chn="${esc(o.n)}">Challenge</button>`:''}</div>`).join('')||'<div class="note">Nobody else is here right now.</div>'}
+  <h4 style="margin-top:12px">Members · leaderboard</h4>${CM.members.map((m,i)=>`<div class="row"><span>${i+1}. ${esc(String(m.n||'Player').slice(0,16))}${m.role=='owner'?' 👑':''}</span><b>${+m.pts||0}</b></div>`).join('')}`;
+  sd.querySelectorAll('[data-chal]').forEach(b=>b.onclick=()=>cmChallenge(b.dataset.chal,b.dataset.chn))}
+let cmLastSend=0;
+async function cmPost(m,gid){gid=gid||CM.gid;if(!gid||!DB)return;const P=CM.prof||{};try{await DB.collection(`cmgroups/${gid}/chat`).add(Object.assign({by:UID,n:UNAME||'Player',title:P.title||'',col:P.col||'',t:Date.now()},m));
+  if(Math.random()<.15){const old=await DB.collection(`cmgroups/${gid}/chat`).orderBy('t','desc').limit(400).get();for(const d of old.docs.slice(250))DB.doc(`cmgroups/${gid}/chat/${d.id}`).delete().catch(()=>{})}}catch(e){if(gid==CM.gid)alertMsg(e&&e.code=='quota_exceeded'?'The chat is full right now.':'Your message could not be sent.')}}
+function cmSendMsg(){const i=$('cmMsg'),t=String(i.value||'').replace(/\s+/g,' ').trim().slice(0,200);if(!t)return;if(Date.now()-cmLastSend<1500)return;cmLastSend=Date.now();i.value='';cmPost({k:'msg',txt:t});cmTask('chat')}
+// challenges: the challenger opens a private online room; the challenged accepts from the chat and joins it
+function cmChallenge(to,toN){const code=mpCode();CM.chal={gid:CM.gid,vs:toN||'a group member'};cmPost({k:'ch',to:to||'',toN:toN||'',code});show('mp');mpOpenUI&&mpOpenUI();$('mpPub').value='0';mpOpen(code,'host')}
+async function cmAccept(id){const m=CM.chat.find(x=>x.id==id);if(!m||!/^[A-Z0-9]{4,6}$/.test(String(m.code)))return;CM.chal={gid:CM.gid,vs:String(m.n||'').slice(0,16)};try{await DB.doc(`cmgroups/${CM.gid}/chat/${id}`).update({taken:UID})}catch(e){}show('mp');mpOpenUI&&mpOpenUI();mpOpen(String(m.code),'guest')}
+document.querySelectorAll('#cmTabs [data-cmt]').forEach(b=>b.onclick=()=>{cmCloseGroup();CM.tab=b.dataset.cmt;cmDraw()});
+$('cm').querySelector('[data-back]').addEventListener('click',()=>cmCloseGroup());
+$('mCM').onclick=openCM;
 /* ---------- created players (quick match) ---------- */
 const CPST={pac:'Pace',sho:'Shooting',pas:'Passing',dri:'Dribbling',def:'Defending',phy:'Physical',gk:'Goalkeeping'};
 const CPW={FWD:{pac:.25,sho:.35,dri:.2,pas:.1,phy:.1},WNG:{pac:.3,dri:.3,sho:.15,pas:.2,phy:.05},MID:{pas:.35,dri:.25,sho:.1,def:.15,phy:.15},DEF:{def:.45,phy:.25,pac:.15,pas:.15},GK:{gk:1}};

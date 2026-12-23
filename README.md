@@ -16,7 +16,7 @@ Then open http://localhost:8000.
 
 - `index.html`: the game (UI, match engine, careers, audio, multiplayer)
 - `r3d.js`: the 3D renderer (players, stadium, cameras, animations)
-- `clubs.js`, `leagues2.js`, `nations.js`: club, league and national-team data
+- `clubs.js`, `leagues2.js`, `leagues3.js`, `nations.js`: club, league (including eight African leagues) and national-team data
 - `models/Xbot.glb`, `models/Xbot_lod.glb`: player model (Mixamo X Bot) and its low-detail version
 
 ## Notes
