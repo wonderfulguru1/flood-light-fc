@@ -114,6 +114,16 @@ svg.pface{vertical-align:middle;border-radius:10px;flex:none;margin-right:6px}
 #load{position:absolute;inset:0;z-index:60;display:grid;place-items:center;overflow:hidden;padding:12px;
   background:radial-gradient(120% 70% at 50% 115%,#1f6b34 0%,#0f3b1d 38%,#050b07 72%),#050b07}
 #load[hidden]{display:none}
+.cust{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:start}
+@media(max-width:640px){.cust{grid-template-columns:1fr}}
+.cust .prev{background:radial-gradient(circle at 50% 30%,#1d4a2c,#0b1a10);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;position:sticky;top:0}
+.cust .prev .pface{border-radius:12px}
+.cust .grp{margin-bottom:12px}.cust .grp>b{display:block;font-size:13px;margin-bottom:6px;color:var(--mut);text-transform:uppercase;letter-spacing:1px}
+.sw{display:flex;flex-wrap:wrap;gap:6px}.sw button{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.2);cursor:pointer;padding:0}
+.sw button.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{padding:6px 10px;border-radius:16px;border:1px solid var(--line);background:#0f1f15;color:var(--ink);cursor:pointer;font:600 13px Barlow,sans-serif}
+.chips button.on{background:var(--acc);color:#111;border-color:var(--acc)}
+.cust input[type=range]{width:100%}.cust .stat{font-size:12px;color:var(--mut)}
 #load .beam{position:absolute;top:-10%;width:34%;height:120%;background:linear-gradient(180deg,rgba(255,250,220,.30),rgba(255,250,220,0) 75%);filter:blur(10px);transform-origin:50% 0;animation:lsweep 6s ease-in-out infinite alternate;pointer-events:none}
 #load .beam.l{left:-6%;transform:rotate(-24deg)}#load .beam.r{right:-6%;transform:rotate(24deg);animation-delay:-3s}
 #load .lamp{position:absolute;top:18px;width:70px;height:22px;border-radius:4px;background:repeating-linear-gradient(90deg,#fffbe6 0 10px,#c9c2a0 10px 12px);box-shadow:0 0 30px 10px rgba(255,248,210,.55)}
@@ -319,8 +329,8 @@ select,input[type=text],input[type=number]{height:44px;font-size:16px;background
           <label>League<select id="pl"></select></label>
           <label>Season<select id="plen"><option value="short">Short</option><option value="full">Full</option></select></label>
         </div>
-        <p class="note">You start at 17 with a 64 rating at a smaller club. Good match ratings raise your rating, and bigger clubs make offers.</p>
-        <button class="go" id="pGo">Start new career</button><button class="go alt" data-back>Back</button>
+        <p class="note">Next you design your player: face, hair, height, build, boots, shirt number and celebration. You start at 17 with a 64 rating at a smaller club. Good match ratings raise your rating, and bigger clubs make offers.</p>
+        <button class="go" id="pGo">Next: create your player</button><button class="go alt" data-back>Back</button>
       </div>
     </div>
 
@@ -374,6 +384,28 @@ select,input[type=text],input[type=number]{height:44px;font-size:16px;background
         <button class="go alt" id="tExit">Save and exit to menu</button>
       </div>
     </div>
+    <div class="ov" id="cust" hidden>
+      <div class="card wide">
+        <h2 id="cuT">Create your player</h2>
+        <div class="cust">
+          <div class="prev"><div id="cuFace"></div><div id="cuBody"></div><div class="stat" id="cuStat"></div></div>
+          <div>
+            <div class="grp"><b>Skin tone</b><div class="sw" id="cuSk"></div></div>
+            <div class="grp"><b>Hairstyle</b><div class="chips" id="cuHs"></div></div>
+            <div class="grp"><b>Hair colour</b><div class="sw" id="cuHc"></div></div>
+            <div class="grp"><b>Facial hair</b><div class="chips" id="cuBd"></div></div>
+            <div class="grp"><b>Headband</b><div class="chips" id="cuHb"></div></div>
+            <div class="grp"><b>Height: <span id="cuHtV"></span></b><input type="range" id="cuHt" min="160" max="200" step="1"></div>
+            <div class="grp"><b>Build</b><div class="chips" id="cuBu"></div></div>
+            <div class="grp"><b>Boots</b><div class="sw" id="cuBt"></div></div>
+            <div class="grp"><b>Stronger foot</b><div class="chips" id="cuFt"></div></div>
+            <div class="opts" style="margin:0"><label>Shirt number<input type="number" id="cuNo" min="1" max="99"></label><label>Signature celebration<select id="cuCel"></select></label></div>
+          </div>
+        </div>
+        <button class="go" id="cuGo">Start career</button><button class="go alt" id="cuBack">Back</button>
+      </div>
+    </div>
+
     <div class="ov" id="hub" hidden>
       <div class="card wide">
         <div class="row2" style="align-items:end"><div><h2 id="hubT"></h2><div class="str" id="hubS"></div></div><div style="text-align:right" class="str" id="hubR"></div></div>
@@ -513,9 +545,10 @@ const HAIR=['#120c08','#2b1a0e','#0d0d0d','#5a3a1a','#1a1a1a','#3a2412','#c9a24a
 const FSKIN=['#f6d2b5','#eebd96','#d9a47a','#c68642','#a86b3c','#8d5524','#6b3e1f','#4a2a15','#e8b98c','#7a4a2a'];
 const FHAIR=['#0d0b0a','#1f150e','#3b2413','#5a3a1a','#8a5a2b','#b8874a','#d8b46a','#6e6e6e','#2a2a2a','#a23b1c','#e6d3a3','#151515'];
 const FACES={};
-function face(name,col,sec,sz){sz=sz||40;const key=name+col+sz;if(FACES[key])return FACES[key];
+function face(name,col,sec,sz,lk){sz=sz||40;if(!lk&&typeof ACT!='undefined'&&ACT&&ACT.player&&ACT.player.look&&name==ACT.player.name)lk=ACT.player.look;const key=name+col+sz+(lk?JSON.stringify(lk):'');if(FACES[key])return FACES[key];
   let h=hash(name||'?');const r=n=>{h=Math.imul(h^h>>>15,2246822507)>>>0;h=Math.imul(h^h>>>13,3266489909)>>>0;return((h^h>>>16)>>>0)%n};
-  col=col||'#3d7bff';sec=sec||'#ffffff';const sk=FSKIN[r(FSKIN.length)],dark=lum(sk)<120,hc=dark&&r(3)?FHAIR[r(3)]:FHAIR[r(FHAIR.length)],st=r(10),bd=r(6),ey=r(3),br=r(3),mo=r(3),hb=r(14)==0,fw=17+r(4),fh=20+r(3),ex=r(2);
+  col=col||'#3d7bff';sec=sec||'#ffffff';let sk=FSKIN[r(FSKIN.length)],dark=lum(sk)<120,hc=dark&&r(3)?FHAIR[r(3)]:FHAIR[r(FHAIR.length)],st=r(10),bd=r(6),ey=r(3),br=r(3),mo=r(3),hb=r(14)==0,fw=17+r(4),fh=20+r(3),ex=r(2);
+  if(lk){sk=FSKIN[lk.sk]||sk;hc=FHAIR[lk.hc]||hc;st=lk.hs;bd=lk.bd;hb=!!lk.hb}
   const cx=32,cy=30,skd=hex(rgb(sk).map(v=>v*.82));let hair='',back='',beard='';
   const cap=`M${cx-fw-1} ${cy-2} Q${cx-fw} ${cy-fh-5} ${cx} ${cy-fh-6} Q${cx+fw} ${cy-fh-5} ${cx+fw+1} ${cy-2} Q${cx+fw-3} ${cy-fh+4} ${cx} ${cy-fh+3} Q${cx-fw+3} ${cy-fh+4} ${cx-fw-1} ${cy-2}Z`;
   if(st==0)hair=`<path d="${cap}" fill="${hc}"/>`;
@@ -628,7 +661,7 @@ function newGame(o){
       a.spd*=sc*MD.spd;a.acc*=sc*.95;if(role=='GK')a.ref*=t&&!o.pvp?d.gk:d.myGk;
       G.p.push({i:G.p.length,t,k,n:pl.n,no:MD.n==4?NO11[si]:NO11[k],o:pl.o,role,fx:f[0],fy:f[1],a,me:!!pl.me,
         x:0,y:0,vx:0,vy:0,f:t?Math.PI:0,en:1,cool:0,stun:0,tk:0,dec:0,ph:R()*6,sk:hash(pl.n)%8,gs:'pos',gt:0,scd:0,dv:1,mv:null,skc:0,
-        st:{g:0,a:0,pa:0,pc:0,tk:0,sh:0,on:0}})});
+        st:{g:0,a:0,pa:0,pc:0,tk:0,sh:0,on:0}});{const q=G.p[G.p.length-1];if(q.me&&ACT&&ACT.player&&ACT.player.look&&!o.hl){q.look=ACT.player.look;q.no=q.look.no||q.no;lookAttr(q.a,q.look)}}});
   });
   const me=G.p.find(p=>p.me&&p.t==0);if(me)G.me=me.i;
   if(ACT&&ACT.morale&&ACT.type!='ref'&&TEAM[0].ci==ACT.club&&!o.hl&&!o.street){const m=1+ACT.morale*.006;for(const p of G.p)if(p.t==0&&!p.me){p.a.spd*=m;p.a.acc*=m;p.a.fin=cl(p.a.fin*m,.1,.99);p.a.pas=cl(p.a.pas*m,.1,.99)}}
@@ -1266,7 +1299,7 @@ function rules(){
 }
 const CELS={slide:'knee slide',plane:'aeroplane',flip:'somersault',leap:'jump for joy',pump:'fist pump',siu:'"Siuuu!" jump',sky:'pointing to the sky',samba:'samba dance and heart hands',cross:'arms folded',flute:'playing the flute',surf:'surfing the wave',jude:'arms out to the fans',kane:'fist aloft',ear:'hand to the ear',shh:'shushing the crowd',dive:'full-length dive on the turf',vini:'corner-flag dance',fist:'fist raised high',zen:'meditating on the grass',robot:'the robot',baby:'rocking the baby',phone:'phone call',salute:'the salute',bow:'taking a bow',shirt:'shirt off!'};
 const CEL_LAST={};
-function pickCel(p){if((p.me||(p.t==0&&!ACT&&!G.ref))&&S.mycel&&CELS[S.mycel])return S.mycel;
+function pickCel(p){if(p.me&&ACT&&ACT.player&&ACT.player.look&&ACT.player.look.cel&&CELS[ACT.player.look.cel])return ACT.player.look.cel;if((p.me||(p.t==0&&!ACT&&!G.ref))&&S.mycel&&CELS[S.mycel])return S.mycel;
   const last=CEL_LAST[p.n],sigs=/Ronaldo/.test(p.n)&&!/Ronaldinho/.test(p.n)?['siu']:/Messi/.test(p.n)?['sky']:/Neymar/.test(p.n)?['samba']:/Mbapp/.test(p.n)?['cross','flute']:/Cunha/.test(p.n)?['surf']:/Bellingham/.test(p.n)?['jude','jude','ear']:/(^|\s)Kane$/.test(p.n)?['kane']:/Vin[ií]cius/.test(p.n)?['vini','vini','fist']:/Haaland/.test(p.n)?['zen']:[];
   const sg=sigs.filter(x=>x!==last);let k;if(sigs.length&&R()<.5)k=sigs[0];else if(sg.length&&R()<.6)k=pick(sg);else{const ks=Object.keys(CELS).filter(x=>x!==last&&x!=='shirt');k=pick(ks)}
   CEL_LAST[p.n]=k;return k}
@@ -1277,7 +1310,7 @@ function goal(team){
   let ast=null;
   if(sc&&!own){sc.st.g++;if(G.passer>=0&&G.passer!=sc.i&&G.p[G.passer].t==team&&G.t-G.passT<10){ast=G.p[G.passer];ast.st.a++}}
   const minute=G.hl&&HL&&HL.clips&&HL.clips[HL.i]?HL.clips[HL.i].min:Math.floor(G.t/G.len*90),late=sc&&!own&&minute>=86&&MD.n>4;
-  let k=sc&&!own?pickCel(sc):null;if(late&&R()<.55&&!(sc.me&&S.mycel))k='shirt';
+  let k=sc&&!own?pickCel(sc):null;if(late&&R()<.55&&!(sc.me&&(S.mycel||ACT&&ACT.player&&ACT.player.look&&ACT.player.look.cel)))k='shirt';
   if(sc&&!own){const tx=gX(team)-dir(team)*(G.hl?6:(k=='vini'?1.6:4)),ty=sc.y<CY?(k=='vini'?1.4:3):PH-(k=='vini'?1.4:3);G.cel={i:sc.i,k,t:0,tx,ty,sl:0,mates:{},late,pile:late&&R()<.5};
     if(late){G.pt=8.2;G.cheer=7;const side=sc.y<CY?-2.2:PH+2.2,bx=cl(tx-dir(team)*16,6,PW-6),kit=TEAM[team];G.cel.bench=[];
       const styles=['jump','slide','spin','jump','pile','slide','jump'],n=5+(R()*3|0);
@@ -1686,8 +1719,8 @@ function drawP(p){
   c.scale(sc,sc);
   if(p.sl||p.gu>0||p.slFx>0){const sock=dk;c.fillStyle='rgba(0,0,0,.3)';c.rotate(p.f);ell(.1,.18,.85,.34);
     c.fillStyle=sock;ell(.48,.1,.32,.075);ell(.3,-.14,.22,.07);c.fillStyle='#141414';ell(.82,.1,.11,.08);ell(.54,-.15,.1,.07);
-    c.fillStyle=sh;ell(-.12,0,.3,.24);c.strokeStyle=dk;c.lineWidth=.06;c.stroke();c.fillStyle=SKIN[p.sk];ell(-.2,.3,.09,.09);ell(-.2,-.3,.09,.09);
-    c.fillStyle=HAIR[p.sk];ell(-.38,0,.15,.15);c.fillStyle=SKIN[p.sk];ell(-.32,0,.11,.12);
+    c.fillStyle=sh;ell(-.12,0,.3,.24);c.strokeStyle=dk;c.lineWidth=.06;c.stroke();c.fillStyle=p.look?FSKIN[p.look.sk]:SKIN[p.sk];ell(-.2,.3,.09,.09);ell(-.2,-.3,.09,.09);
+    c.fillStyle=p.look?(p.look.hs==6?FSKIN[p.look.sk]:FHAIR[p.look.hc]):HAIR[p.sk];ell(-.38,0,p.look&&p.look.hs==2?.19:.15,p.look&&p.look.hs==2?.19:.15);c.fillStyle=p.look?FSKIN[p.look.sk]:SKIN[p.sk];ell(-.32,0,.11,.12);
   }else if(p.gs=='dive'||p.gs=='down'){
     c.fillStyle='rgba(0,0,0,.3)';c.rotate(p.dv>0?Math.PI/2:-Math.PI/2);ell(.15,.2,.85,.36);
     c.fillStyle=sh;ell(0,0,.62,.28);c.strokeStyle=dk;c.lineWidth=.06;c.stroke();
@@ -1842,7 +1875,7 @@ function hud(){
   else{$('whoL').textContent=G.me>=0?'You are':'Controlling';$('who').textContent=`#${cp.no} ${cp.n} (${cp.o})`}$('tick').textContent=tick;
   for(const t of[0,1]){$('n'+t).textContent=G.pvn&&G.pvn[t]?`${TEAM[t].short} · ${G.pvn[t]}`:TEAM[t].short;$('c'+t).style.background=TEAM[t].col;$('c'+t).style.borderColor=TEAM[t].dk}
 }
-const OVS=['mp','press','subs','menu','quick','newMgr','newPlr','newRef','newWorld','newTour','tour','hub','squad','pause','end','cer','wpanel'];
+const OVS=['cust','mp','press','subs','menu','quick','newMgr','newPlr','newRef','newWorld','newTour','tour','hub','squad','pause','end','cer','wpanel'];
 function show(id){for(const o of OVS)$(o).hidden=o!==id}
 function matchRating(p,won,draw,conceded){
   const s=p.st;if(G&&G.inj.some(x=>x.me))won=draw=false;let r=6+s.g*1.2+s.a*.8+Math.min(.8,s.pc*.06)+s.tk*.3+s.on*.2+(won?.5:draw?.1:-.3)-(p.role=='DEF'||p.role=='GK'?Math.max(0,conceded-1)*.3:0)+(s.pa-s.pc>4?-.3:0);
@@ -1908,7 +1941,7 @@ const FIRST=['A.','B.','C.','D.','E.','F.','G.','H.','I.','J.','K.','L.','M.','N
 const SUR=['Moreno','Keller','Dubois','Rossi','Novak','Silva','Haddad','Okoro','Lind','Marsh','Vidal','Ferraz','Kaya','Bauer','Costa','Mensah','Laurent','Ricci','Nakata','Hale'];
 const regen=(o,g)=>({n:pick(FIRST)+' '+pick(SUR),o:cl(Math.round(o),55,80),g,youth:1});
 function ensureSq(ci){if(!ACT.sq[ci])ACT.sq[ci]=clubSquad(ci).map(p=>({...p}))}
-function newCareer(type){
+function newCareer(type,look){
   const isM=type=='mgr',lg=isM?$('ml').value:$('pl').value,len=isM?$('mlen').value:$('plen').value;
   const ids=lgClubs(lg);let club;
   const prevAct=ACT;ACT={type,v:1,league:lg,season:1,year:2026,len,md:0,fx:[],res:{},scorers:{},sq:{},hist:[],news:[]};
@@ -1918,7 +1951,7 @@ function newCareer(type){
     const sorted=ids.slice().sort((a,b)=>strength(a)-strength(b));club=pick(sorted.slice(0,Math.max(3,sorted.length/3|0)));
     const pos=$('ppos').value,slot={FWD:9,WNG:8,MID:7,DEF:2}[pos];const name=($('pname').value||'A. Bello').replace(/[,:]/g,' ').trim().slice(0,22)||'A. Bello';
     ensureSq(club);const sq=ACT.sq[club];const old=sq[slot];sq.splice(slot,1,{n:name,o:64,g:GRP[slot],me:1});sq.push(old);
-    ACT.player={name,pos,o:64,age:17,apps:0,goals:0,assists:0,rat:[],club,career:[],offers:[],xp:0,nat:+$('pnat').value,caps:0,igoals:0};
+    ACT.player={look:look||lookDefault(name,pos),name,pos,o:64,age:17,apps:0,goals:0,assists:0,rat:[],club,career:[],offers:[],xp:0,nat:+$('pnat').value,caps:0,igoals:0};
   }
   ACT.club=club;ACT.fx=roundRobin(ids,len=='full');ACT.trophies=[];ACT.lastTables={};ACT.escorers={};ACT.euro=makeEuro();ACT.feed=[];ACT.inj={};if(type=='plr')ACT.ib=mkIB();
   feed('Club',type=='mgr'?`${CLUBS[club][1]} appoint a new manager.`:`${CLUBS[club][1]} sign 17-year-old ${ACT.player.name}.`);
@@ -2173,7 +2206,7 @@ function openHub(tab){
       (F.career.length?`<h3 style="font-size:22px">Career</h3>`+F.career.map(c=>`<div class="fx"><span>${c.year}/${String(c.year+1).slice(2)} · ${esc(c.league)}</span><span>${c.apps} matches · avg ${c.avg} · rating ${c.rating}</span></div>`).join(''):'');
   }else if(hubTab=='profile'){
     const P=ACT.player,avg=P.rat.length?(P.rat.reduce((a,b)=>a+b,0)/P.rat.length).toFixed(2):'–';
-    h=`<div class="two"><div class="side">${clubFace(P.name,ACT.club,96)}<div class="big">${P.o}</div><div>overall · ${P.xp>0?'rising':'steady'}${inj?' · injured':''}</div></div><div class="side"><div>${P.apps} apps · ${P.goals} goals · ${P.assists} assists</div><div>Average rating ${avg}</div><div>${P.nat!=null?esc(CLUBS[P.nat][1])+': ':''}${P.caps||0} caps · ${P.igoals||0} international goals</div><div class="note">Last ratings: ${P.rat.slice(-6).join(', ')||'–'}</div></div></div>`+offersHTML()+trophyHTML()+
+    const LK=P.look||lookDefault(P.name,P.pos);h=`<div class="two"><div class="side">${clubFace(P.name,ACT.club,96)}<div class="big">${P.o}</div><div class="note">#${LK.no} · ${LK.ht} cm · ${BUILD[LK.bu]} · ${LK.ft=='L'?'left':'right'} foot</div><button class="go alt" id="hCust" style="margin:6px 0 0;padding:8px 12px">Customise player</button><div>overall · ${P.xp>0?'rising':'steady'}${inj?' · injured':''}</div></div><div class="side"><div>${P.apps} apps · ${P.goals} goals · ${P.assists} assists</div><div>Average rating ${avg}</div><div>${P.nat!=null?esc(CLUBS[P.nat][1])+': ':''}${P.caps||0} caps · ${P.igoals||0} international goals</div><div class="note">Last ratings: ${P.rat.slice(-6).join(', ')||'–'}</div></div></div>`+offersHTML()+trophyHTML()+
       (P.career.length?`<h3 style="font-size:22px">Career</h3>`+P.career.map(c=>`<div class="fx"><span>${c.year}/${String(c.year+1).slice(2)} · ${esc(CLUBS[c.club][1])}</span><span>${c.apps} apps · ${c.goals} g · ${c.assists} a · ${c.avg}</span></div>`).join(''):'');
   }
   B.innerHTML=h;
@@ -2193,6 +2226,7 @@ function openHub(tab){
     else A.innerHTML=`<button class="go" id="hIntl">${isR?'Referee at the ':'Play the '}${esc(TOURS[I.k].n)}${isP?' with '+esc(CLUBS[ACT.player.nat][1]):isM?' with '+esc(CLUBS[I.nat][1]):''}</button><button class="go alt" id="hIntlSim" style="margin-top:0">Simulate it</button>`}
   else if(ACT.over)A.innerHTML=`<button class="go" id="hNext">Start ${ACT.year+1}/${String(ACT.year+2).slice(2)} season</button>`;
   else A.innerHTML=`<button class="go" id="hPlay"${inj&&!ib?' disabled':''}>${isR?'Referee the match':inj&&!eu&&!ib?'Injured':'Play match'}</button><button class="go alt" id="hSim" style="margin-top:0">${isR?'Quick referee':'Simulate'}</button>`;
+  if($('hCust'))$('hCust').onclick=()=>openCust('edit');
   if($('hNext'))$('hNext').onclick=nextSeason;
   if($('hIntl'))$('hIntl').onclick=startDuty;
   if($('hIntlNo'))$('hIntlNo').onclick=()=>{I.done=1;feed('International','You turn down every national team this summer.');saveCareer();openHub('next')};
@@ -2214,7 +2248,7 @@ function newWorldCareer(){
   const pos=$('wpos').value,slot={FWD:9,WNG:8,MID:7,DEF:2}[pos],name=($('wname').value||'A. Bello').replace(/[,:|]/g,' ').trim().slice(0,22)||'A. Bello';
   ACT={type:'plr',slot:'world',v:1,league:lg,season:1,year:2026,len:$('wlen').value,md:0,fx:[],res:{},scorers:{},sq:{},hist:[],news:[],feed:[],inj:{}};
   ensureSq(club);const sq=ACT.sq[club],old=sq[slot];sq.splice(slot,1,{n:name,o:64,g:GRP[slot],me:1});sq.push(old);
-  ACT.player={name,pos,o:64,age:17,apps:0,goals:0,assists:0,rat:[],club,career:[],offers:[],xp:0,nat:+$('wnat').value,caps:0,igoals:0};
+  ACT.player={look:lookDefault(name,pos),name,pos,o:64,age:17,apps:0,goals:0,assists:0,rat:[],club,career:[],offers:[],xp:0,nat:+$('wnat').value,caps:0,igoals:0};
   ACT.club=club;ACT.fx=roundRobin(ids,ACT.len=='full');ACT.trophies=[];ACT.lastTables={};ACT.escorers={};ACT.euro=makeEuro();ACT.ib=mkIB();
   ACT.world={hour:9,day:1,next:3,energy:100,money:25000,fame:0,x:18,y:26,f:0,boost:{fin:0,pas:0,spd:0,def:0,stm:0},boots:0,ride:0,evc:0,met:{}};
   ACT.world.evc=evCount();feed('Club',`${CLUBS[club][1]} sign 17-year-old ${name}. Welcome to the city.`);CARS.world=ACT;saveCareer();openWorld();
@@ -2770,7 +2804,7 @@ $('mMgr').onclick=()=>{const lg=$('ml').value||LEAGUES[0];fillLeague($('ml'),lg)
 $('mPlr').onclick=()=>{fillLeague($('pl'),$('pl').value||LEAGUES[0]);if(!$('pnat').options.length){const ns=[];for(let i=NCLUBS;i<NX0;i++)ns.push(i);ns.sort((a,b)=>CLUBS[a][1].localeCompare(CLUBS[b][1]));$('pnat').innerHTML=ns.map(i=>`<option value="${i}"${CLUBS[i][1]=='Nigeria'?' selected':''}>${esc(CLUBS[i][1])}</option>`).join('')}openNew('plr')};
 $('ml').onchange=()=>{fillClubs($('mc'),$('ml').value,-1);$('ms').textContent=sLabel(+$('mc').value)};
 $('mc').onchange=()=>{$('ms').textContent=sLabel(+$('mc').value)};
-$('mGo').onclick=()=>newCareer('mgr');$('pGo').onclick=()=>newCareer('plr');
+$('mGo').onclick=()=>newCareer('mgr');$('pGo').onclick=()=>openCust('new');
 $('qGo').onclick=startQuick;
 
 /* ---------- saving ---------- */
@@ -2923,7 +2957,7 @@ function r3State(){if(!G)return null;const now=performance.now()/1000,dt=Math.mi
     if(G.ph=='lift'&&G.lift&&p.t==0){c=G.lift.cap==p.i&&G.lift.up?'cup':'arms'}
     const inj=G.injS&&G.injS.i==p.i,S2=G.injS,carry=inj&&S2.t>=3.2,[m1,m2]=S2&&S2.med||[],sAng=m1?Math.atan2(m2.y-m1.y,m2.x-m1.x):0;
     const call=ownP&&ownP.t==p.t&&ownP!==p&&p.role!='GK'&&(p.x-ownP.x)*dir(p.t)>5&&hy(p.x-ownP.x,p.y-ownP.y)<32&&((hash(p.n)+Math.floor(G.t/2.2))%6==0)&&G.ph=='play';
-    acts.push({x:p.x,y:p.y,f:p.f,name:p.n,no:p.no,role:p.role,kit,skin:FSKIN[(hash(p.n)>>>3)%FSKIN.length],look:lookB,near:p.role=='GK'&&hy(b.x-p.x,b.y-p.y)<26&&G.ph=='play',
+    acts.push({x:p.x,y:p.y,f:p.f,name:p.n,no:p.no,role:p.role,kit,skin:p.look?FSKIN[p.look.sk]:FSKIN[(hash(p.n)>>>3)%FSKIN.length],lk:p.look?{hair:p.look.hs==6?FSKIN[p.look.sk]:FHAIR[p.look.hc],boot:p.look.bt,ht:p.look.ht,bu:p.look.bu,ft:p.look.ft}:null,look:lookB,near:p.role=='GK'&&hy(b.x-p.x,b.y-p.y)<26&&G.ph=='play',
       ...(()=>{if(p.role!='GK')return{dive:0};if(p.gs=='dive'){if(!p._dv||G.t-p._dv>1.5)p._dv=G.t;p._dsg=sideOf(p,p.dv||1);p._dz=p.dz??.8}const since=p._dv?G.t-p._dv:9,caught=G.own==p.i&&since<1.6,diving=p.gs=='dive'||p.gs=='down'||caught;return{dive:diving?p._dsg:0,diveT:since,diveH:p._dz??.8,downG:p.gs=='down'||caught&&since>.5,caught}})(),
       kN:p.kN,kPow:p.kPow||.5,kLoft:p.kLoft||0,tN:p.tN,hN:p.hN,slide:!!p.sl||p.slFx>0,hold:(p.gs=='hold'&&!(p._dv&&G.t-p._dv<1.6))||!!p.carry,catchZ:p.catchZ||0,catchT:p.catchT!=null?G.t-p.catchT:9,
       down:carry||(inj&&S2.t>=2.2)||(p.gu>0&&!p.sl&&!(cel&&cel.i==p.i)&&!p.fall),fallK:p.gu>0&&p.fall&&!p.sl&&!(inj&&S2.t>=2.2)?p.fall.k:null,fallT:p.fall?(G.clk||0)-p.fall.t:0,nut:p.nutT!=null&&(G.clk||0)-p.nutT<1.1?(G.clk||0)-p.nutT:null,guLeft:p.gu||0,pain:inj&&!carry,lift:carry?Math.min(1,(S2.t-3.2)/.45)*.8:0,yawOv:inj&&S2.t>=2.2?sAng:null,cel:c,call,tired:p.en<.3,special:!!(p.sl||p.gs=='dive'||p.gs=='down'||inj),focus:cel&&cel.i==p.i,celT:cel?cel.t:0})}
@@ -3157,6 +3191,49 @@ cv.addEventListener('pointerdown',()=>{if(G&&G.ph=='lift'&&scr=='hl'){liftEnd();
 const touchOn=()=>$('touch').classList.add('on');
 if(matchMedia('(pointer:coarse)').matches)touchOn();addEventListener('touchstart',touchOn,{once:true,passive:true});
 
+/* ---------- player customisation (career) ---------- */
+const HSTYLE=['Short crop','Buzz cut','Afro','Curly top','Long hair','Mohawk','Shaved','Dreadlocks','Top bun','Quiff'];
+const BEARD=['Clean shaven','Stubble','Full beard','Goatee','Moustache'];
+const BOOTC=['#111111','#f2f2f2','#ff4d1a','#18c0ff','#ffd400','#c4ff2e','#ff2e8a','#6a2cff','#c9a227','#e8e8e8'];
+const BUILD={slim:'Slim',avg:'Athletic',strong:'Powerful'};
+function lookDefault(name,pos){const h=hash(name||'x');return{sk:h%FSKIN.length,hc:(h>>>4)%3,hs:(h>>>7)%10,bd:0,hb:0,ht:176+((h>>>11)%14),bu:'avg',bt:BOOTC[(h>>>15)%BOOTC.length],no:{FWD:9,WNG:7,MID:8,DEF:4}[pos||($('ppos')?$('ppos').value:'FWD')]||9,ft:'R',cel:''}}
+// small gameplay effects: height helps headers and strength, build trades pace for power
+function lookAttr(a,lk){if(!lk)return;const t=(lk.ht-180)/20,b=lk.bu=='slim'?1:lk.bu=='strong'?-1:0;
+  a.spd*=1+.025*b-.02*t;a.acc*=1+.03*b-.025*t;a.bal=cl(a.bal+.04*b,.2,.98);a.pow=cl(a.pow-.04*b+.03*t,.3,.98);a.hd=cl(.5+.35*t-.08*b,.15,.95)}
+function bodySVG(lk,col,sec,no){const sk=FSKIN[lk.sk],hc=FHAIR[lk.hc],s=lk.ht/190,w=lk.bu=='slim'?.86:lk.bu=='strong'?1.16:1,sh=shade(col,-.35),sx=v=>60+(v-60)*w;
+  const top=150-120*s,y=v=>top+(v-30)*s;
+  return`<svg width="150" height="170" viewBox="0 0 120 160" aria-hidden="true"><ellipse cx="60" cy="155" rx="30" ry="4" fill="rgba(0,0,0,.35)"/>
+  <rect x="${sx(49)}" y="${y(104)}" width="${9*w}" height="${42*s}" rx="3" fill="${col}"/><rect x="${sx(62)}" y="${y(104)}" width="${9*w}" height="${42*s}" rx="3" fill="${col}"/>
+  <rect x="${sx(49)}" y="${y(96)}" width="${9*w}" height="${14*s}" fill="${sk}"/><rect x="${sx(62)}" y="${y(96)}" width="${9*w}" height="${14*s}" fill="${sk}"/>
+  <path d="M${sx(46)} ${y(78)} L${sx(74)} ${y(78)} L${sx(75)} ${y(100)} L${sx(45)} ${y(100)}Z" fill="${sh}"/>
+  <path d="M${sx(42)} ${y(42)} L${sx(78)} ${y(42)} L${sx(76)} ${y(80)} L${sx(44)} ${y(80)}Z" fill="${col}"/>
+  <path d="M${sx(42)} ${y(42)} L${sx(32)} ${y(62)} L${sx(36)} ${y(66)} L${sx(44)} ${y(52)}Z M${sx(78)} ${y(42)} L${sx(88)} ${y(62)} L${sx(84)} ${y(66)} L${sx(76)} ${y(52)}Z" fill="${col}"/>
+  <rect x="${sx(31)}" y="${y(62)}" width="${6*w}" height="${18*s}" rx="3" fill="${sk}" transform="rotate(8 ${sx(34)} ${y(62)})"/><rect x="${sx(83)}" y="${y(62)}" width="${6*w}" height="${18*s}" rx="3" fill="${sk}" transform="rotate(-8 ${sx(86)} ${y(62)})"/>
+  <text x="60" y="${y(68)}" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="800" font-size="${16*s}" fill="${sec}">${no}</text>
+  <rect x="56" y="${y(36)}" width="8" height="${7*s}" fill="${sk}"/><ellipse cx="60" cy="${y(26)}" rx="${10*s}" ry="${12*s}" fill="${sk}"/>
+  ${lk.hs==6?'':lk.hs==2?`<circle cx="60" cy="${y(21)}" r="${13*s}" fill="${hc}"/><ellipse cx="60" cy="${y(28)}" rx="${9*s}" ry="${9*s}" fill="${sk}"/>`:lk.hs==5?`<rect x="57" y="${y(9)}" width="6" height="${10*s}" rx="3" fill="${hc}"/>`:`<path d="M${60-10*s} ${y(24)} Q60 ${y(8)} ${60+10*s} ${y(24)} Q60 ${y(16)} ${60-10*s} ${y(24)}Z" fill="${hc}"/>`}
+  ${lk.hs==4||lk.hs==7?`<rect x="${60-11*s}" y="${y(22)}" width="${4*s}" height="${16*s}" rx="2" fill="${hc}"/><rect x="${60+7*s}" y="${y(22)}" width="${4*s}" height="${16*s}" rx="2" fill="${hc}"/>`:''}
+  ${lk.hb?`<rect x="${60-10*s}" y="${y(18)}" width="${20*s}" height="${3*s}" fill="${sec}"/>`:''}
+  <path d="M${sx(47)} ${y(146)} h${12*w} v${5*s} h-${15*w}Z" fill="${lk.bt}"/><path d="M${sx(61)} ${y(146)} h${12*w} v${5*s} h-${9*w}Z" fill="${lk.bt}"/></svg>`}
+let CU=null;
+function openCust(mode){const P=ACT&&ACT.player,name=mode=='new'?(($('pname').value||'A. Bello').replace(/[,:]/g,' ').trim().slice(0,22)||'A. Bello'):P.name;
+  const lk=Object.assign(lookDefault(name,mode=='edit'?P.pos:null),mode=='edit'&&P.look?P.look:{});CU={mode,name,lk};
+  $('cuT').textContent=mode=='new'?`Create your player · ${name}`:`Customise · ${name}`;$('cuGo').textContent=mode=='new'?'Start career':'Save changes';
+  const sel=$('cuCel');sel.innerHTML=$('mycel').innerHTML;sel.options[0].textContent='Mix it up (varies)';sel.value=lk.cel||'';
+  $('cuNo').value=lk.no;$('cuHt').value=lk.ht;custDraw();show('cust')}
+function custDraw(){const lk=CU.lk,ci=CU.mode=='edit'&&ACT?ACT.club:null,col=ci!=null&&CLUBS[ci]?CLUBS[ci][3]:'#e23b3b',sec=ci!=null&&CLUBS[ci]?CLUBS[ci][4]:'#ffffff';
+  const sw=(id,arr,key)=>{$(id).innerHTML=arr.map((c,i)=>`<button style="background:${c}" class="${(key=='bt'?lk.bt==c:lk[key]==i)?'on':''}" data-v="${key=='bt'?c:i}" aria-label="colour ${i+1}"></button>`).join('');$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{lk[key]=key=='bt'?b.dataset.v:+b.dataset.v;custDraw()})};
+  const ch=(id,opts,key)=>{$(id).innerHTML=Object.entries(opts).map(([v,t])=>`<button class="${String(lk[key])==v?'on':''}" data-v="${v}">${t}</button>`).join('');$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{const v=b.dataset.v;lk[key]=/^\d+$/.test(v)?+v:v;custDraw()})};
+  sw('cuSk',FSKIN,'sk');sw('cuHc',FHAIR,'hc');sw('cuBt',BOOTC,'bt');ch('cuHs',Object.assign({},HSTYLE),'hs');ch('cuBd',Object.assign({},BEARD),'bd');ch('cuHb',{0:'None',1:'Headband'},'hb');ch('cuBu',BUILD,'bu');ch('cuFt',{R:'Right',L:'Left'},'ft');
+  $('cuHtV').textContent=`${lk.ht} cm`;$('cuFace').innerHTML=face(CU.name,col,sec,120,lk);$('cuBody').innerHTML=bodySVG(lk,col,sec,lk.no);
+  const t=(lk.ht-180)/20,b=lk.bu=='slim'?1:lk.bu=='strong'?-1:0,eff=[];if(b>0)eff.push('quicker, lighter on the ball');if(b<0)eff.push('stronger in challenges, a touch slower');if(t>.25)eff.push('wins more headers');if(t<-.25)eff.push('nimble and quick to turn');
+  $('cuStat').textContent=`${BUILD[lk.bu]} · ${lk.ht} cm · ${lk.ft=='L'?'left':'right'}-footed${eff.length?' · '+eff.join(', '):''}`}
+$('cuHt').oninput=()=>{CU.lk.ht=+$('cuHt').value;custDraw()};
+$('cuNo').oninput=()=>{const v=Math.round(+$('cuNo').value);if(v>=1&&v<=99){CU.lk.no=v;custDraw()}};
+$('cuCel').onchange=()=>{CU.lk.cel=$('cuCel').value};
+$('cuBack').onclick=()=>show(CU&&CU.mode=='edit'?'hub':'newPlr');
+$('cuGo').onclick=()=>{const lk=Object.assign({},CU.lk);lk.no=cl(Math.round(+$('cuNo').value||lk.no),1,99);lk.cel=$('cuCel').value;
+  if(CU.mode=='new'){newCareer('plr',lk)}else{ACT.player.look=lk;feed('Club',`${ACT.player.name} shows off a new look and will wear number ${lk.no}.`);saveCareer();openHub('profile')}};
 /* ---------- username & loading screen ---------- */
 let UNAME=lsGet('uname')||'';
 function unameClean(v){return String(v||'').replace(/\s+/g,' ').trim().slice(0,16)}

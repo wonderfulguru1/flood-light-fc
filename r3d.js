@@ -414,9 +414,9 @@ export async function create(api, canvas, modelUrl, qualityName) {
   const STRIPES = /^(Juventus|Barcelona|Inter|Inter Milan|Atlético Madrid|Newcastle|Newcastle United|Athletic Club|Brentford|Porto|FC Porto|Sunderland|PSV|Botafogo|Atalanta)$/;
   function dress(A, d) {
     // d: {name,no,t,role,kit:{col,sec,dk,gk,gkd,name,kit}, ref, med}
-    const sig = [d.name, d.no, d.kit.col, d.kit.sec, d.kit.dk, d.role, d.mode].join('|'); if (A.sig == sig) return; A.sig = sig;
+    const L = d.lk, sig = [d.name, d.no, d.kit.col, d.kit.sec, d.kit.dk, d.role, d.mode, d.skin, L ? [L.hair, L.boot, L.ht, L.bu, L.ft].join() : ''].join('|'); if (A.sig == sig) return; A.sig = sig;
     const h = hashS(d.name || 'x'), gk = d.role == 'GK';
-    const skin = d.skin || SKINS[h % SKINS.length], hair = HAIR[(h >>> 4) % HAIR.length], boot = BOOTS[(h >>> 8) % BOOTS.length];
+    const skin = d.skin || SKINS[h % SKINS.length], hair = L ? L.hair : HAIR[(h >>> 4) % HAIR.length], boot = L ? L.boot : BOOTS[(h >>> 8) % BOOTS.length];
     const shirt = gk ? d.kit.gk : d.kit.col, trim = gk ? d.kit.gkd : (d.kit.dk || d.kit.sec);
     const shorts = gk ? d.kit.gkd : (d.ref ? '#111111' : (d.kit.shorts || (Math.abs(lum(d.kit.sec) - lum(d.kit.col)) > 40 ? d.kit.sec : d.kit.dk))), socks = gk ? d.kit.gk : (d.ref ? '#111111' : d.kit.col);
     const design = d.ref || gk ? 0 : (d.kit.kit == 'Home' && STRIPES.test(d.kit.name || '')) ? 2 : (h >>> 12) % 5 == 0 ? 1 : 0;
@@ -429,11 +429,11 @@ export async function create(api, canvas, modelUrl, qualityName) {
       if (u.printMap.value && u.printMap.value !== tex && u.printMap.value !== vestTex && u.printMap.value !== blankTex) u.printMap.value.dispose(); A.vest = 0; u.printMap.value = tex || blankTex; u.printCol.value.set(printCol).convertSRGBToLinear(); u.design.value = design; u.sec.value.set(d.kit.sec).convertSRGBToLinear();
     }
     // body build: height, shoulder width, thigh muscle and chest from the player's name (stable per player)
-    const ht = gk ? 1.88 + ((h >>> 3) % 9) * .01 : 1.70 + ((h >>> 3) % 19) * .01, sc = ht / 1.81; A.scale = sc; A.model.scale.setScalar(sc);
-    const B = A.bones, mus = .94 + ((h >>> 16) % 13) * .012, ch = .95 + ((h >>> 20) % 11) * .012;
+    const ht = L ? L.ht / 100 : gk ? 1.88 + ((h >>> 3) % 9) * .01 : 1.70 + ((h >>> 3) % 19) * .01, sc = ht / 1.81; A.scale = sc; A.model.scale.setScalar(sc);
+    const B = A.bones, mus = L ? (L.bu == 'slim' ? .9 : L.bu == 'strong' ? 1.1 : 1) : .94 + ((h >>> 16) % 13) * .012, ch = L ? (L.bu == 'slim' ? .9 : L.bu == 'strong' ? 1.12 : 1) : .95 + ((h >>> 20) % 11) * .012;
     for (const s of ['Left', 'Right']) { if (B[s + 'UpLeg']) B[s + 'UpLeg'].scale.set(mus, 1, mus); if (B[s + 'Leg']) B[s + 'Leg'].scale.set(1 / mus, 1, 1 / mus) }
     if (B.Spine1) B.Spine1.scale.set(ch, 1, ch); if (B.Neck) B.Neck.scale.set(1 / ch, 1, 1 / ch);
-    A.foot = (h >>> 24) % 4 == 0 ? 'Left' : 'Right'; A.style = ((h >>> 5) % 3) / 2; // running style: arm carriage
+    A.foot = L ? (L.ft == 'L' ? 'Left' : 'Right') : (h >>> 24) % 4 == 0 ? 'Left' : 'Right'; A.style = ((h >>> 5) % 3) / 2; // running style: arm carriage
   }
   const blankTex = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1); blankTex.needsUpdate = true;
   function lum(h) { const c = new THREE.Color(h); return (c.r * .3 + c.g * .59 + c.b * .11) * 255 }
@@ -674,7 +674,7 @@ export async function create(api, canvas, modelUrl, qualityName) {
   function moveTo(o, tx, ty, vmax, dt) { const dx = tx - o.x, dy = ty - o.y, d = Math.hypot(dx, dy); if (d > .05) { const v = Math.min(vmax, d * 1.6) * dt; o.x += dx / d * Math.min(v, d); o.y += dy / d * Math.min(v, d); if (d > .3) o.f = Math.atan2(dy, dx) } }
 
   /* ================= Camera ================= */
-  const cam = { pos: new V3(0, 30, 60), tgt: new V3(), fov: 40, mode: 'broad', orbit: 0, init: false };
+  const cam = { pos: new V3(0, 30, 60), tgt: new V3(), vel: new V3(), fov: 40, mode: 'broad', orbit: 0, init: false };
   function camStep(dt, S0, vb, focusA) {
     const { PW, PH } = S0, G = S0.G, mode = S0.cam, rot = S0.rot;
     if (S0.camOv) { const o = S0.camOv; camera.position.set(...o.pos); camera.lookAt(...o.look); camera.fov = o.fov || 35; camera.updateProjectionMatrix(); return }
@@ -705,15 +705,45 @@ export async function create(api, canvas, modelUrl, qualityName) {
       return;
     }
     cam.celOn = false; cam.shot = -1;
+    if (!S0.replay && cam.rpOn) { cam.rpOn = false; cam.init = false }
     if (S0.replay) {
-      cam.orbit += dt * .16; const r = 15; P = new V3(tx + Math.cos(cam.orbit) * r, 4.2, tz + Math.abs(Math.sin(cam.orbit)) * r * .8 + 4); look = new V3(tx, .9, tz); fovFix = 32;
+      if (!cam.rpOn) { cam.rpOn = true; cam.rpShot = ((cam.rpShot ?? -1) + 1) % 4; cam.init = false; cam.vel.set(0, 0, 0) }
+      const sh = cam.rpShot, bx = vb.x, bz = vb.z, sx = Math.sign(bx) || 1;
+      if (sh == 0) { P = new V3(bx * .7, big ? 11 : 7, -PH / 2 - (big ? 16 : 9)); look = new V3(bx, .6, bz); fovFix = 22 } // reverse angle from the opposite stand
+      else if (sh == 1) { P = new V3(sx * (PW / 2 + (big ? 11 : 6)), big ? 6.5 : 4.5, bz * .25); look = new V3(bx, .8, bz); fovFix = 30 } // behind the goal
+      else if (sh == 2) { P = new V3(bx * .8, big ? 32 : 20, bz + (big ? 20 : 12)); look = new V3(bx, 0, bz); fovFix = 36 } // high tactical
+      else { cam.orbit += dt * .16; const r = 15; P = new V3(tx + Math.cos(cam.orbit) * r, 4.2, tz + Math.abs(Math.sin(cam.orbit)) * r * .8 + 4); look = new V3(tx, .9, tz); fovFix = 32 } // pitch-side tracking
     } else if (rot) { // behind the goal, attacking up the screen
       const cx = clamp(tx - (big ? 30 : 16), -PW / 2 - (big ? 12 : 6), PW / 2 - 10); P = new V3(cx, big ? 15 : 9, tz * .55); look = new V3(cx + (big ? 26 : 14), 0, tz * .8); W = big ? 46 : 28;
     } else if (mode == 'high') { P = new V3(tx * .6, big ? 70 : 34, tz * .4 + (big ? 22 : 10)); look = new V3(tx * .75, 0, tz * .6); W = big ? 80 : 42 }
     else if (mode == 'wide') { P = new V3(tx * .5, big ? 34 : 18, PH / 2 + (big ? 30 : 14)); look = new V3(tx * .65, 0, tz * .35); W = big ? 92 : 50 }
     else if (mode == 'player' && S0.ctrlP) { const cp = S0.ctrlP; const px = cp.x - PW / 2, pz = cp.y - PH / 2; tx = px * .7 + fx * .3; tz = pz * .7 + fz * .3; P = new V3(tx, 9, tz + 15); look = new V3(tx, .6, tz - 1); W = 20 }
     else if (mode == 'tele') { P = new V3(tx * .85, 16, PH / 2 + 6); look = new V3(tx, 0, tz * .85); W = 26 + bsp * .3 }
-    else { // broadcast (default) and dynamic
+    else if (mode != 'dyn') { // main TV camera: fixed on a gantry high in the main stand at the halfway line; it only pans, tilts and zooms
+      const gap = big ? 8 : 5, rows = big ? 24 : 12, back = big ? 9 : 4.5;
+      P = new V3(0, 1.2 + (back / .8) * .42 + (big ? 7.5 : 4.2), PH / 2 + gap + back);
+      // operator framing: lead the play in the direction it is moving, keep the ball a little below the centre of the picture
+      const lead = clamp(bvx * .55, -9, 9), ph = G.ph;
+      look = new V3(clamp(vb.x + lead, -PW / 2 + 6, PW / 2 - 6), .4, vb.z * .78 + clamp(bvy * .2, -4, 4) - 1.5);
+      if (focus) look.set(tx, .6, tz);
+      // zoom: about a third of the pitch in open play, wider for long balls, goal kicks and restarts, tighter in the box
+      W = big ? 40 : 26; W += clamp(bsp - 13, 0, 20) * 1.1; W -= danger * (big ? 7 : 4);
+      if (ph == 'restart' || ph == 'half' || ph == 'intro') W += big ? 14 : 8;
+      const under = clamp(1 - (PH / 2 - vb.z) / 18, 0, 1); W += under * (big ? 8 : 4); // ball right below the gantry: open up
+      if (focus) W = Math.min(W, 18);
+      // tripod head: a spring with a little inertia, like a person panning a heavy broadcast camera
+      if (!cam.init) { cam.pos.copy(P); cam.tgt.copy(look); cam.vel.set(0, 0, 0); cam.fov = 30; cam.init = true; cam.bW = W }
+      const k = 5.5, c = 2 * Math.sqrt(k) * 1.05; const acc = new V3().subVectors(look, cam.tgt).multiplyScalar(k).addScaledVector(cam.vel, -c);
+      cam.vel.addScaledVector(acc, dt); const mx = 26; if (cam.vel.length() > mx) cam.vel.setLength(mx); cam.tgt.addScaledVector(cam.vel, dt);
+      cam.pos.lerp(P, 1 - Math.exp(-dt * 4));
+      cam.bW = lerp(cam.bW, W, 1 - Math.exp(-dt * (W > cam.bW ? 1.8 : 0.9))); // zoom out quickly, zoom in gently
+      camera.position.copy(cam.pos); camera.lookAt(cam.tgt);
+      const dist = cam.pos.distanceTo(cam.tgt), hf = 2 * Math.atan(cam.bW / 2 / dist), vf = 2 * Math.atan(Math.tan(hf / 2) / camera.aspect) * 180 / Math.PI;
+      cam.fov = clamp(vf, 9, 50); camera.fov = cam.fov; camera.updateProjectionMatrix();
+      if (sun.castShadow) { const c2 = cam.tgt, sz = 68 / Qs.shadow, sx = Math.round(c2.x / sz) * sz, szz = Math.round(c2.z / sz) * sz; sun.target.position.set(sx, 0, szz); sun.position.set(sx + S0.sunDir[0] * 80, sunH, szz + S0.sunDir[1] * 80); const sc = sun.shadow.camera, half = clamp(cam.bW * .75, 24, 46); if (sc.right != half) { sc.left = -half; sc.right = half; sc.top = half * .75; sc.bottom = -half * .75; sc.updateProjectionMatrix() } }
+      return;
+    }
+    else { // dynamic
       const dyn = mode == 'dyn';
       W = (big ? 34 : 24) + clamp(bsp - 12, 0, 18) * .9 - (dyn ? danger * 12 : danger * 4); if (dyn) W += clamp(bsp - 8, 0, 20) * .6;
       P = new V3(tx * .82, big ? 22 : 12, PH / 2 + (big ? 4 : 2)); look = new V3(tx, 0, tz * .82 - 1);
