@@ -37,7 +37,7 @@ export async function create(api, canvas, modelUrl, qualityName) {
   setShadow(Qs.shadow);
 
   /* ================= Shared state ================= */
-  let sunH = 90, adMat = null, adTexA = null, adTexG = null, photoMesh = null, flags = [];
+  let tunnel = null, sunH = 90, adMat = null, adTexA = null, adTexG = null, photoMesh = null, flags = [];
   let dims = null, envGroup = null, pitchMat = null, crowdMesh = null, crowdU = { time: { value: 0 }, cheer: { value: 0 }, sing: { value: 0 }, singT: { value: 0 }, beat: { value: 0 } }, band = [], nets = [], lampMats = [], isNight = null, lastTeamsSig = '';
   const st = () => api.state();
 
@@ -159,10 +159,12 @@ export async function create(api, canvas, modelUrl, qualityName) {
     adM.emissiveMap = adM.map; adMat = adM; lampMats.push({ m: adM, day: .25, night: .55 });
     const bh = .9, off = big ? 4 : 2.2;
     const boards = [[PW + 2 * off, -PH / 2 - off, 0, 0], [PW + 2 * off, PH / 2 + off, Math.PI, 0], [PH + 2 * off, -PW / 2 - off, Math.PI / 2, 1], [PH + 2 * off, PW / 2 + off, -Math.PI / 2, 1]];
-    for (const [len, pos, rot, side] of boards) {
+    const TW = 3.6; // tunnel walkway width
+    for (const [len0, pos, rot, side] of boards) for (const part of (!side && pos < 0 ? [-1, 1] : [0])) {
+      const len = part ? (len0 - TW - .6) / 2 : len0;
       const geo = new THREE.BoxGeometry(len, bh, .12); const m = new THREE.Mesh(geo, [new THREE.MeshStandardMaterial({ color: 0x222222 }), new THREE.MeshStandardMaterial({ color: 0x222222 }), new THREE.MeshStandardMaterial({ color: 0x111111 }), new THREE.MeshStandardMaterial({ color: 0x111111 }), adM, adM]);
       adTexA.repeat.set(len / 60, 1); adTexG.repeat.set(len / 30, 1);
-      if (side) { m.position.set(pos, bh / 2, 0); m.rotation.y = rot } else { m.position.set(0, bh / 2, pos); m.rotation.y = rot }
+      if (side) { m.position.set(pos, bh / 2, 0); m.rotation.y = rot } else { m.position.set(part * (TW / 2 + .3 + len / 2), bh / 2, pos); m.rotation.y = rot }
       m.castShadow = true; m.receiveShadow = true; envGroup.add(m);
     }
     // benches / dugouts on the near touchline
@@ -181,6 +183,23 @@ export async function create(api, canvas, modelUrl, qualityName) {
     const gap = big ? 8 : 5, rows = big ? 24 : 12, rd = .8, rh = .42;
     const sides = [{ len: PW + 2 * gap, cx: 0, cz: -PH / 2 - gap, ry: 0 }, { len: PW + 2 * gap, cx: 0, cz: PH / 2 + gap, ry: Math.PI }, { len: PH + 2 * gap, cx: -PW / 2 - gap, cz: 0, ry: Math.PI / 2 }, { len: PH + 2 * gap, cx: PW / 2 + gap, cz: 0, ry: -Math.PI / 2 }];
     const seats = [];
+    { // players' tunnel: an entrance block in the far stand at halfway, and a ribbed walkway out towards the touchline
+      const z0 = -PH / 2 - gap, TW2 = 3.6, TH = 2.7, hD = 2, g = new THREE.Group(); tunnel = g;
+      const conc = new THREE.MeshStandardMaterial({ color: 0x5b6470, roughness: .8 }), dark = new THREE.MeshBasicMaterial({ color: 0x07090c }), fab = new THREE.MeshStandardMaterial({ color: 0x16243a, roughness: .7, side: THREE.DoubleSide }), stripeM = new THREE.MeshStandardMaterial({ color: S0.teamCols[0], roughness: .6, side: THREE.DoubleSide });
+      const wallL = new THREE.Mesh(new THREE.BoxGeometry(.6, TH + .5, hD), conc); wallL.position.set(-TW2 / 2 - .3, (TH + .5) / 2, z0 + hD / 2); const wallR = wallL.clone(); wallR.position.x *= -1;
+      const top = new THREE.Mesh(new THREE.BoxGeometry(TW2 + 1.2, .5, hD), conc); top.position.set(0, TH + .25, z0 + hD / 2);
+      const inner = new THREE.Mesh(new THREE.PlaneGeometry(TW2, TH), dark); inner.position.set(0, TH / 2, z0 + .02);
+      const roofIn = new THREE.Mesh(new THREE.PlaneGeometry(TW2, hD), dark); roofIn.rotation.x = Math.PI / 2; roofIn.position.set(0, TH - .01, z0 + hD / 2);
+      const lightStrip = new THREE.Mesh(new THREE.BoxGeometry(TW2 * .8, .05, .2), new THREE.MeshBasicMaterial({ color: 0xfff3d0 })); lightStrip.position.set(0, TH - .06, z0 + .6);
+      const sc = document.createElement('canvas'); sc.width = 512; sc.height = 96; const sx = sc.getContext('2d'); sx.fillStyle = '#0b1220'; sx.fillRect(0, 0, 512, 96); sx.fillStyle = '#ffe14d'; sx.font = '900 54px Barlow, sans-serif'; sx.textAlign = 'center'; sx.textBaseline = 'middle'; sx.fillText('FLOODLIGHT FC', 256, 50);
+      const st2 = new THREE.CanvasTexture(sc); st2.colorSpace = THREE.SRGBColorSpace; const sign = new THREE.Mesh(new THREE.PlaneGeometry(TW2 + 1, (TW2 + 1) * 96 / 512), new THREE.MeshBasicMaterial({ map: st2 })); sign.position.set(0, TH + .5 + .45, z0 + hD + .01);
+      g.add(wallL, wallR, top, inner, roofIn, lightStrip, sign);
+      // the walkway: an arched, ribbed canopy over a dark mat from the entrance to just short of the touchline
+      const wLen = gap - hD - 1.3, rad = TW2 / 2;
+      if (wLen > .6) { const cg = new THREE.CylinderGeometry(rad, rad, wLen, 28, 1, true, -Math.PI / 2, Math.PI); cg.rotateX(-Math.PI / 2); const can = new THREE.Mesh(cg, fab); can.scale.y = (TH - .1) / rad; can.position.set(0, 0, z0 + hD + wLen / 2); g.add(can);
+        for (let z = 0; z <= wLen + .01; z += Math.max(.8, wLen / Math.round(wLen / .9))) { const rb = new THREE.Mesh(new THREE.TorusGeometry(rad + .02, .05, 6, 28, Math.PI), z > wLen - .2 || z < .1 ? stripeM : conc); rb.scale.y = (TH - .1) / rad; rb.position.set(0, 0, z0 + hD + z); g.add(rb) }
+        const mat2 = new THREE.Mesh(new THREE.PlaneGeometry(TW2 - .2, wLen + hD), new THREE.MeshStandardMaterial({ color: 0x1f2a24, roughness: 1 })); mat2.rotation.x = -Math.PI / 2; mat2.position.set(0, .012, z0 + (wLen + hD) / 2); g.add(mat2) }
+      envGroup.add(g) }
     for (const sd of sides) {
       const g = new THREE.Group(); g.position.set(sd.cx, 0, sd.cz); g.rotation.y = sd.ry;
       // stepped terrace built as one extruded profile (front faces the pitch along +z in local space)
@@ -207,6 +226,7 @@ export async function create(api, canvas, modelUrl, qualityName) {
       const n = Math.floor(s.sd.len / .55);
       for (let i = 0; i < n && k < N; i++) {
         if (i % 22 == 11 || Math.random() > keep * 1.05) continue; // stairway aisles
+        if (s.sd === sides[0] && s.r < 8 && Math.abs(-s.sd.len / 2 + (i + .5) * .55) < 2.9) continue; // tunnel entrance
         const lx = -s.sd.len / 2 + (i + .5) * .55 + (Math.random() - .5) * .15, ly = 1.2 + s.r * rh, lz = -(s.r + .45) * rd;
         pos.set(lx, ly, lz).applyAxisAngle(new V3(0, 1, 0), s.sd.ry).add(new V3(s.sd.cx, 0, s.sd.cz));
         q.setFromAxisAngle(new V3(0, 1, 0), s.sd.ry); const hs = .9 + Math.random() * .25; scl.set(hs, hs, hs);
@@ -695,6 +715,10 @@ export async function create(api, canvas, modelUrl, qualityName) {
     let fx = vb.x, fz = vb.z;
     const bvx = G.b.vx, bvy = G.b.vy, bsp = Math.hypot(bvx, bvy);
     let tx = fx + bvx * .45, tz = fz + bvy * .25, W = 40, P = null, look = null, fovFix = null;
+    if (S0.tunnelCam && !S0.replay) { const big2 = S0.MD.n > 4, gap2 = big2 ? 8 : 5, zt = -PH / 2 - gap2, tt = S0.tunnelCam;
+      const P2 = new V3(5.5 - tt * .25, 1.9 + tt * .05, -PH / 2 + 7 - tt * .1), L2 = new V3(.4, 1.3, zt + 2.2 + Math.min(tt * .55, 4));
+      cam.pos.lerp(P2, cam.tun ? 1 - Math.exp(-dt * 3) : 1); cam.tgt.lerp(L2, cam.tun ? 1 - Math.exp(-dt * 3) : 1); cam.tun = true; camera.position.copy(cam.pos); camera.lookAt(cam.tgt); camera.fov = 44; camera.updateProjectionMatrix(); cam.init = false; return }
+    cam.tun = false;
     const focus = S0.focus; // celebration / intro / injury / lift focus
     if (focus) { tx = focus[0] - PW / 2; tz = focus[1] - PH / 2 }
     const gd = Math.min(Math.abs(vb.x + PW / 2), Math.abs(PW / 2 - vb.x));
