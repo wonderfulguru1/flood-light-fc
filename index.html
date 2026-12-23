@@ -1848,7 +1848,7 @@ function drawBall(){const c=ctx,b=G.b,r=.25*(1+b.z*.1)*L.ss/1.3;c.save();c.trans
 function wxStep(dt){const W=G.wind;if(W){W.a+=(R()-.5)*dt*.6;W.g-=dt;if(W.g<=0){W.g=2+R()*5;W.s=1.2+R()*2.6}W.m=(W.m||1.5)+((W.s||1.5)-(W.m||1.5))*Math.min(1,dt*.8);W.x=Math.cos(W.a)*W.m;W.y=Math.sin(W.a)*W.m}
   if(!G.wxSaid&&G.t>4&&!G.hl&&(G.wx==3||G.wx==4)){G.wxSaid=1;say(G.wx==3?pick(['What a night for it. Thunder, lightning, and a wind that is pushing every long ball around.','This storm is wild. Keep the ball on the ground in this wind!']):pick(['Not a breath of wind today. Perfect, calm conditions.','Still air and a dry pitch. The ball will run true today.']),{prio:1})}}
 // thunder: a sharp crack for a close strike, then a long low rumble that rolls in waves; distant strikes are quieter and duller
-function thunder(v,near){if(!AC||muted)return;const t=AC.currentTime,out=AC.createGain();out.gain.value=1;out.connect(AC.destination);
+function thunder(v,near){if(!AC||muted||document.hidden)return;const t=AC.currentTime,out=AC.createGain();out.gain.value=1;out.connect(AC.destination);
   if(near){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noiseBuf(1);f.type='bandpass';f.frequency.value=1400;f.Q.value=.6;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.55*v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.45);s.connect(f).connect(g).connect(out);s.start(t);s.stop(t+.5)}
   const dur=near?5.5:4+R()*2.5,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),t0=t+(near?.05:0);s.buffer=noiseBuf(Math.ceil(dur+1));f.type='lowpass';f.Q.value=.8;
   f.frequency.setValueAtTime(near?520:260,t0);f.frequency.exponentialRampToValueAtTime(near?110:80,t0+dur);
@@ -2983,7 +2983,7 @@ function crowdStart(){if(CR.on||!AC||muted||!crowdVol())return;const A=AC;CR.buf
   const master=A.createGain();master.gain.value=0;master.connect(A.destination);
   const mur=mk('bandpass',850,.6,.55),rum=mk('lowpass',380,.7,.45),hiss=mk('highpass',2600,.5,.07);for(const n of[mur,rum,hiss])n.ga.connect(master);
   CR.nodes={master,mur,rum,hiss};CR.on=true}
-function crowdStop(){if(!CR.on)return;const N=CR.nodes;try{N.master.gain.setTargetAtTime(0,AC.currentTime,.15);setTimeout(()=>{for(const k of['mur','rum','hiss'])try{N[k].s.stop()}catch(e){}N.master.disconnect()},700)}catch(e){}CR.on=false;CR.nodes=null}
+function crowdStop(){songStop();CR.nextSong=null;if(!CR.on)return;const N=CR.nodes;try{N.master.gain.setTargetAtTime(0,AC.currentTime,.15);setTimeout(()=>{for(const k of['mur','rum','hiss'])try{N[k].s.stop()}catch(e){}N.master.disconnect()},700)}catch(e){}CR.on=false;CR.nodes=null}
 // a vowel-like swell from thousands of voices: noise through two formant filters with an envelope
 function crowdVoice(f1,f2,peak,att,dur,glide){if(!AC||muted||!CR.on)return;const A=AC,t=A.currentTime,v=crowdVol()*(MD.n>4?1:.55),s=A.createBufferSource(),g=A.createGain();s.buffer=CR.buf||noiseBuf(4);
   const a=A.createBiquadFilter(),b=A.createBiquadFilter();a.type=b.type='bandpass';a.Q.value=4;b.Q.value=5;a.frequency.setValueAtTime(f1,t);b.frequency.setValueAtTime(f2,t);if(glide){a.frequency.linearRampToValueAtTime(f1*glide,t+dur);b.frequency.linearRampToValueAtTime(f2*glide,t+dur)}
@@ -2998,6 +2998,37 @@ function crowdEvt(k){if(!CR.on||(G&&G.bg))return;
   else if(k=='boo'){crowdVoice(260,620,.35,.35,1.8,.95)}
   else if(k=='cheer'){crowdVoice(650,1150,.38,.2,1.4,1.05)}
   else if(k=='claps')crowdClaps(9,.42)}
+/* supporters' songs: original chants sung by thousands (detuned voices through vowel formants), with the fans' band on drums and brass */
+const TUNES=[ // [scale degree (0=root), beats]; original tunes written for the game
+  {bpm:112,n:[[4,1],[4,1],[5,.5],[4,.5],[2,1],[0,2],[1,1],[2,1],[3,.5],[2,.5],[1,1],[4,2],[4,1],[4,1],[5,.5],[4,.5],[2,1],[0,2],[1,1],[2,.5],[1,.5],[0,3]]},
+  {bpm:126,n:[[0,.5],[2,.5],[4,1],[4,1],[4,.5],[5,.5],[4,1],[2,1],[0,.5],[2,.5],[4,1],[4,1],[3,.5],[2,.5],[1,2],[0,.5],[2,.5],[4,1],[4,1],[4,.5],[5,.5],[7,1],[5,1],[4,.5],[2,.5],[1,1],[0,2]]},
+  {bpm:96,n:[[4,1.5],[3,.5],[2,1],[4,1],[5,2],[4,2],[2,1.5],[1,.5],[0,1],[2,1],[1,4],[4,1.5],[3,.5],[2,1],[4,1],[7,2],[5,2],[4,1],[2,1],[1,1],[1,1],[0,4]]},
+  {bpm:132,n:[[0,1],[0,1],[0,.5],[2,.5],[4,1],[4,1],[4,1],[4,.5],[5,.5],[4,1],[2,1],[0,1],[0,1],[0,.5],[2,.5],[4,1],[5,1],[4,1],[2,.5],[1,.5],[0,2]]}];
+const SCALE=[0,2,4,5,7,9,11,12,14];
+function songStart(team){if(!AC||muted||!CR.on||CR.song&&AC.currentTime<CR.song.end)return;const A=AC,v=crowdVol()*(MD.n>4?1:.5)*(team==0?1:.72);if(v<=0)return;
+  const tu=TUNES[(G.songI=(G.songI??(Math.random()*TUNES.length|0))+1)%TUNES.length],bt=60/tu.bpm,root=team==0?196:174.6,t0=A.currentTime+.15,countIn=4;
+  const bus=A.createGain();bus.gain.value=0;bus.gain.setValueAtTime(0,t0);bus.gain.linearRampToValueAtTime(v,t0+bt*countIn);
+  const echo=A.createDelay(1),fb=A.createGain(),el=A.createBiquadFilter();echo.delayTime.value=.19;fb.gain.value=.28;el.type='lowpass';el.frequency.value=1600;bus.connect(echo);echo.connect(el).connect(fb).connect(echo);el.connect(A.destination);bus.connect(A.destination);
+  // voices: formant filters shaping a choir of detuned saws into "oh" and "ah" vowels
+  const vin=A.createGain(),F=[[520,900,2400],[700,1150,2600]].map(()=>null),f1=A.createBiquadFilter(),f2=A.createBiquadFilter(),f3=A.createBiquadFilter(),vo=A.createGain();
+  for(const[f,q]of[[f1,6],[f2,7],[f3,9]]){f.type='bandpass';f.Q.value=q;vin.connect(f);f.connect(vo)}f3.gain&&0;vo.gain.value=2.4;vo.connect(bus);
+  let t=t0+bt*countIn,k=0;for(const[dg,b]of tu.n){const d=b*bt,f=root*Math.pow(2,SCALE[dg]/12),vow=k++%2?[700,1150,2600]:[520,900,2400];
+    f1.frequency.setTargetAtTime(vow[0],t,.03);f2.frequency.setTargetAtTime(vow[1],t,.03);f3.frequency.setTargetAtTime(vow[2],t,.03);
+    for(let i=0;i<6;i++){const o=A.createOscillator(),g=A.createGain(),st=t+Math.random()*.05;o.type='sawtooth';o.frequency.value=f*(i==5?.5:1)*(1+(Math.random()-.5)*.018);o.detune.setValueAtTime(-30,st);o.detune.linearRampToValueAtTime(0,st+.08);
+      g.gain.setValueAtTime(.0001,st);g.gain.exponentialRampToValueAtTime(.045,st+.07);g.gain.setValueAtTime(.045,st+d*.8);g.gain.exponentialRampToValueAtTime(.0001,st+d+.12);o.connect(g).connect(vin);o.start(st);o.stop(st+d+.2)}
+    // the band's trumpet plays the tune an octave up
+    {const o=A.createOscillator(),lp=A.createBiquadFilter(),g=A.createGain(),lf=A.createOscillator(),lg=A.createGain();o.type='sawtooth';o.frequency.value=f*2;lf.frequency.value=5.5;lg.gain.value=f*.012;lf.connect(lg).connect(o.frequency);lp.type='lowpass';lp.frequency.setValueAtTime(900,t);lp.frequency.linearRampToValueAtTime(2200,t+.05);
+      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.05,t+.03);g.gain.setValueAtTime(.045,t+d*.75);g.gain.exponentialRampToValueAtTime(.0001,t+d*.98);o.connect(lp).connect(g).connect(bus);o.start(t);lf.start(t);o.stop(t+d);lf.stop(t+d)}
+    t+=d}
+  const end=t+.3,beats=Math.ceil((end-t0)/bt);
+  // drums: bass drum on every beat (with the count-in), a tom on the off-beats, a big hit to finish
+  for(let i=0;i<=beats;i++){const tt=t0+i*bt,acc=i%4==0;{const o=A.createOscillator(),g=A.createGain();o.frequency.setValueAtTime(acc?110:95,tt);o.frequency.exponentialRampToValueAtTime(44,tt+.22);g.gain.setValueAtTime(.0001,tt);g.gain.exponentialRampToValueAtTime(acc?.55:.4,tt+.008);g.gain.exponentialRampToValueAtTime(.0001,tt+.35);o.connect(g).connect(bus);o.start(tt);o.stop(tt+.4)}
+    if(i<beats&&i>=countIn){const tt2=tt+bt*.5,s2=A.createBufferSource(),fl=A.createBiquadFilter(),g=A.createGain();s2.buffer=CR.buf;fl.type='bandpass';fl.frequency.value=380;fl.Q.value=2;g.gain.setValueAtTime(.0001,tt2);g.gain.exponentialRampToValueAtTime(.22,tt2+.006);g.gain.exponentialRampToValueAtTime(.0001,tt2+.16);s2.connect(fl).connect(g).connect(bus);s2.start(tt2,Math.random()*2);s2.stop(tt2+.2)}}
+  bus.gain.setValueAtTime(v,end);bus.gain.linearRampToValueAtTime(0,end+1.2);setTimeout(()=>{try{bus.disconnect();el.disconnect()}catch(e){}},(end-A.currentTime+2.5)*1000);
+  CR.song={team,t0,bt,end,bus};CR.ex=Math.max(CR.ex,.5);
+  if(G&&!G.bg&&G.ph=='play'&&Math.random()<.5)setTimeout(()=>{if(G&&G.ph=='play'&&!G.bg)say(pick([`Listen to the ${TEAM[team].name} supporters, they're in full voice!`,`The ${TEAM[team].short} end is rocking. Drums, trumpets, everyone singing.`,`What a noise from the ${TEAM[team].name} fans.`]),{prio:0})},2500)}
+function songStop(){const S2=CR.song;if(!S2||!AC)return;try{S2.bus.gain.cancelScheduledValues(AC.currentTime);S2.bus.gain.setTargetAtTime(0,AC.currentTime,.2)}catch(e){}S2.end=AC.currentTime;CR.song=null}
+function songState(){const S2=CR.song;if(!S2||!AC||AC.currentTime>S2.end+.5||AC.currentTime<S2.t0)return null;return{team:S2.team,beat:(AC.currentTime-S2.t0)/S2.bt,fade:cl(Math.min((AC.currentTime-S2.t0)/1.5,(S2.end+.5-AC.currentTime)/1.5),0,1)}}
 function crowdTick(dt){
   if(ANTH.on&&!(G&&G.intro&&(scr=='play'||scr=='hl')))anthemStop();
   const want=!!(G&&(scr=='play'||scr=='hl')&&!G.bg&&!muted&&crowdVol()&&AC);if(want&&!CR.on)crowdStart();if(!want){if(CR.on)crowdStop();return}
@@ -3010,6 +3041,8 @@ function crowdTick(dt){
   N.master.gain.setTargetAtTime((.05+.2*x)*v*wob*(ANTH.on?.35:1),t,.12);N.mur.fl.frequency.setTargetAtTime(650+650*x,t,.2);N.hiss.ga.gain.setTargetAtTime(.04+.12*x,t,.2);
   // supporters' clapping rhythm now and then when play is calm
   if(G.ph=='play'){CR.nextClap-=dt;if(CR.nextClap<=0){CR.nextClap=18+Math.random()*20;if(CR.ex<.55)crowdEvt('claps')}}
+  if(!G.hl&&(G.ph=='play'||G.ph=='restart')){CR.nextSong=(CR.nextSong??(6+Math.random()*8))-dt;if(CR.nextSong<=0){CR.nextSong=22+Math.random()*22;songStart(Math.random()<.62?0:1)}}
+  if(G.ph=='goal'&&!CR.goalSong&&G.pt<3.6&&G.net!=null){CR.goalSong=1;songStop();songStart(G.net);CR.nextSong=30+Math.random()*15}if(G.ph!='goal')CR.goalSong=0;
 }
 
 /* ---------- 3D renderer bridge (Three.js, see r3d.js) ---------- */
@@ -3059,6 +3092,7 @@ function r3State(){if(!G)return null;const now=performance.now()/1000,dt=Math.mi
   let focus=null;if(cel){const s=G.p[cel.i];if(s)focus=[s.x,s.y]}else if(G.ph=='intro'&&G.intro&&G.intro.cam)focus=[G.intro.cam.x,G.intro.cam.y];else if(G.ph=='lift')focus=[PW/2,CY];else if(G.injS&&G.p[G.injS.i])focus=[G.p[G.injS.i].x,G.p[G.injS.i].y];
   let lift=null;if(G.ph=='lift'&&G.lift){const cap=G.p[G.lift.cap];if(cap){const up=G.lift.up?Math.min(1,(G.lift.t-G.lift.up)/.6):0;lift={x:cap.x,y:cap.y,h:1.25+up*1.15+(G.lift.up?Math.abs(Math.sin((G.lift.t-G.lift.up)*2.4))*.2*up:0)}}}
   return{G,PW,PH,GH,GZ,BX,BY,M,MD,night:!!G.night,wet:G.wet>0,teamCols:[TEAM[0].col,TEAM[1].col],teamNames:[TEAM[0].name,TEAM[1].name],cam:S.cam||'broad',rot:L.rot,replay:G.ph=='replay',focus,ctrlP:G.p[G.me>=0?G.me:G.ctrl],
+    song:songState(),
     stretcher:G.injS&&G.injS.t>=2.2?(()=>{const S2=G.injS,[m1,m2]=S2.med,p=G.p[S2.i],up=S2.t>=3.2;return{x:up?(m1.x+m2.x)/2:p.x,y:up?(m1.y+m2.y)/2:p.y+.75,h:up?.8*Math.min(1,(S2.t-3.2)/.45):.1,ang:Math.atan2(m2.y-m1.y,m2.x-m1.x)}})():null,sky:G.sky||(G.night?'night':'day'),celT:cel?cel.t:0,goalFlash:G.ph=='goal',sunDir:G.night?[.35,-.7]:G.sky=='sunset'?[-.9,-.35]:[-.45,-.85],actors:acts,camOv:R3.camOv||null,land:S.landMk!==false&&scr!='menu'?predictLanding():null,ballHeld:G.own>=0&&G.p[G.own]&&G.p[G.own].role=='GK'&&(G.p[G.own].gs=='hold'||G.p[G.own]._dv&&G.t-G.p[G.own]._dv<1.6)&&G.ph!='replay'?G.p[G.own].n:null,celCam:!!(cel&&G.p[cel.i]&&!G.hl&&G.ph=='goal'),rings,passTo:G.pass>=0&&G.p[G.pass]&&G.ph=='play'?[G.p[G.pass].x,G.p[G.pass].y]:null,lift,kickN:G.kickN||0}}
 function r3Fallback(why){console.error('3D view stopped:',why);R3.why=String(why);const old=R3.mod;R3.mod=null;R3.loading=false;try{old&&old.dispose()}catch(e){}
   // a fresh canvas so 3D can be switched back on later from the Graphics setting
@@ -3282,6 +3316,15 @@ function keyRelease(c){if(G&&G.hx&&G.mpk=='local'&&scr=='play'&&mpKey(c,false))r
 addEventListener('keydown',e=>{if(e.target&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if((scr=='play'||scr=='world')&&GAMEKEYS.concat(['Enter']).includes(e.code))e.preventDefault();K[e.code]=true;if(!e.repeat)keyPress(e.code)});
 addEventListener('keyup',e=>{K[e.code]=false;keyRelease(e.code)});
 addEventListener('blur',()=>{for(const k in K)K[k]=false;IN.chg=-1});
+// screen locked / tab hidden: pause the match and silence everything; when the player comes back the match stays paused until they resume
+const HID={ac:false};
+function onHide(){for(const k in K)K[k]=false;IN.chg=-1;
+  try{if(scr=='play'&&G&&!(G.gst||(G.hx&&MP&&MP.kind=='online')))pause()}catch(e){}
+  try{stopVoice()}catch(e){}try{TTS&&TTS.stop&&TTS.stop().catch(()=>{})}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
+  try{if(AC&&AC.state=='running'){HID.ac=true;AC.suspend()}}catch(e){}}
+function onShow(){try{if(HID.ac&&AC){HID.ac=false;AC.resume()}}catch(e){}last=performance.now()}
+document.addEventListener('visibilitychange',()=>document.hidden?onHide():onShow());
+addEventListener('pagehide',onHide);document.addEventListener('freeze',onHide);
 const stk=$('stick'),kn=$('knob');let sid=null,c0=[0,0];
 function mv(e){let dx=e.clientX-c0[0],dy=e.clientY-c0[1];const m=hy(dx,dy);if(m>45){dx*=45/m;dy*=45/m}IN.jx=dx/45;IN.jy=dy/45;kn.style.transform=`translate(${dx}px,${dy}px)`}
 stk.addEventListener('pointerdown',e=>{sid=e.pointerId;stk.setPointerCapture(sid);const r=stk.getBoundingClientRect();c0=[r.left+r.width/2,r.top+r.height/2];mv(e);au()});

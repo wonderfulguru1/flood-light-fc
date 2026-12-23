@@ -38,7 +38,7 @@ export async function create(api, canvas, modelUrl, qualityName) {
 
   /* ================= Shared state ================= */
   let sunH = 90, adMat = null, adTexA = null, adTexG = null, photoMesh = null, flags = [];
-  let dims = null, envGroup = null, pitchMat = null, crowdMesh = null, crowdU = { time: { value: 0 }, cheer: { value: 0 } }, nets = [], lampMats = [], isNight = null, lastTeamsSig = '';
+  let dims = null, envGroup = null, pitchMat = null, crowdMesh = null, crowdU = { time: { value: 0 }, cheer: { value: 0 }, sing: { value: 0 }, singT: { value: 0 }, beat: { value: 0 } }, band = [], nets = [], lampMats = [], isNight = null, lastTeamsSig = '';
   const st = () => api.state();
 
   /* ================= Pitch ================= */
@@ -197,7 +197,7 @@ export async function create(api, canvas, modelUrl, qualityName) {
     // crowd: instanced billboards (spectators), coloured by team support, animated in the vertex shader
     const N = Qs.crowd, geoP = new THREE.PlaneGeometry(.52, .91); geoP.translate(0, .42, 0);
     const crowdMat = new THREE.MeshStandardMaterial({ map: crowdAtlas(S0.teamCols[0], S0.teamCols[1]), alphaTest: .5, roughness: .95, side: THREE.DoubleSide, emissive: 0xffffff, emissiveIntensity: .22 }); crowdMat.emissiveMap = crowdMat.map;
-    crowdMat.onBeforeCompile = sh => { sh.uniforms.uTime = crowdU.time; sh.uniforms.uCheer = crowdU.cheer; sh.vertexShader = 'uniform float uTime;uniform float uCheer;attribute float aVar;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n transformed.y+= 0.025*sin(uTime*1.1+ph) + up*(0.12+0.18*max(0.0,sin(uTime*8.0+ph)));`).replace('#include <uv_vertex>', `#include <uv_vertex>\n float ph=float(gl_InstanceID)*1.731; float up=step(0.35,uCheer)*step(fract(ph*0.37),0.78);\n vMapUv=vec2((vMapUv.x+aVar)/16.0,(vMapUv.y+(1.0-up))/2.0);`) };
+    crowdMat.onBeforeCompile = sh => { sh.uniforms.uTime = crowdU.time; sh.uniforms.uCheer = crowdU.cheer; sh.uniforms.uSing = crowdU.sing; sh.uniforms.uSingT = crowdU.singT; sh.uniforms.uBeat = crowdU.beat; sh.vertexShader = 'uniform float uTime;uniform float uCheer;uniform float uSing;uniform float uSingT;uniform float uBeat;attribute float aVar;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n transformed.y+= 0.025*sin(uTime*1.1+ph) + up*(0.12+0.18*max(0.0,sin(uTime*8.0+ph)))*(1.0-0.6*sg) + sg*0.05*abs(sin(uBeat*3.14159));\n transformed.x+= sg*0.09*sin(uBeat*1.5708+ph*0.05);`).replace('#include <uv_vertex>', `#include <uv_vertex>\n float ph=float(gl_InstanceID)*1.731; float tm=aVar<7.5?0.0:(aVar<11.5?1.0:2.0); float sg=uSing*(1.0-step(0.5,abs(tm-uSingT))); float up=max(step(0.35,uCheer)*step(fract(ph*0.37),0.78), sg*step(0.0,sin(uBeat*3.14159))*step(fract(ph*0.53),0.6));\n vMapUv=vec2((vMapUv.x+aVar)/16.0,(vMapUv.y+(1.0-up))/2.0);`) };
     const aVar = new Float32Array(N); geoP.setAttribute('aVar', new THREE.InstancedBufferAttribute(aVar, 1)); crowdMesh = new THREE.InstancedMesh(geoP, crowdMat, N); crowdMesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);
     const m4 = new THREE.Matrix4(), q = new Q(), pos = new V3(), scl = new V3(1, 1, 1), col = new THREE.Color();
     const c0 = new THREE.Color(S0.teamCols[0]), c1 = new THREE.Color(S0.teamCols[1]), neutral = [0xdedede, 0x2a2a2a, 0x3b4a6b, 0x7a6a55, 0xa0a8b0];
@@ -217,6 +217,20 @@ export async function create(api, canvas, modelUrl, qualityName) {
     }
     crowdMesh.count = k; crowdMesh.instanceColor.needsUpdate = true; envGroup.add(crowdMesh);
     // supporters' flags in the stands, waving in the vertex shader
+    // fans' bands at the front of each end: drummers and trumpeters in their team's colours
+    band = [];
+    { const skinC = [0x8d5524, 0xc68642, 0xe0ac69, 0x5a3a22, 0xf1c27d], gold = new THREE.MeshStandardMaterial({ color: 0xd9a92b, metalness: .85, roughness: .3 }), drumM = new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: .5 });
+      for (const tm of [0, 1]) { const sd = sides[tm == 0 ? 2 : 3], col = new THREE.MeshStandardMaterial({ color: S0.teamCols[tm], roughness: .85 }), rimM = new THREE.MeshStandardMaterial({ color: S0.teamCols[tm], roughness: .4 });
+        for (let i = 0; i < (big ? 6 : 4); i++) { const kind = i % 3 == 2 ? 'tr' : 'dr', g = new THREE.Group(), skin = new THREE.MeshStandardMaterial({ color: skinC[(i * 3 + tm) % skinC.length], roughness: .7 });
+          const body = new THREE.Mesh(new THREE.CapsuleGeometry(.17, .42, 4, 8), col); body.position.y = .62; const head = new THREE.Mesh(new THREE.SphereGeometry(.11, 12, 10), skin); head.position.y = 1.06;
+          const legs = new THREE.Mesh(new THREE.CapsuleGeometry(.12, .3, 4, 6), new THREE.MeshStandardMaterial({ color: 0x222833 })); legs.position.y = .27; g.add(body, head, legs);
+          const arm = sx => { const pv = new THREE.Group(); pv.position.set(sx * .2, .84, 0); const a = new THREE.Mesh(new THREE.CapsuleGeometry(.045, .3, 3, 6), skin); a.position.y = -.17; pv.add(a); g.add(pv); return pv };
+          const aL = arm(-1), aR = arm(1); let inst = null;
+          if (kind == 'dr') { inst = new THREE.Group(); const d = new THREE.Mesh(new THREE.CylinderGeometry(.24, .24, .26, 20), drumM); d.rotation.x = Math.PI / 2; const r1 = new THREE.Mesh(new THREE.TorusGeometry(.24, .025, 6, 20), rimM), r2 = r1.clone(); r1.position.z = .13; r2.position.z = -.13; inst.add(d, r1, r2); inst.position.set(0, .55, .26); g.add(inst);
+            for (const a of [aL, aR]) { const st2 = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .32, 5), new THREE.MeshStandardMaterial({ color: 0xd8c49a })); st2.position.set(0, -.36, .12); st2.rotation.x = 1.2; a.add(st2) } }
+          else { inst = new THREE.Group(); const tube = new THREE.Mesh(new THREE.CylinderGeometry(.018, .018, .34, 6), gold); tube.rotation.x = Math.PI / 2; tube.position.z = .17; const bell = new THREE.Mesh(new THREE.ConeGeometry(.08, .14, 14, 1, true), gold); bell.rotation.x = -Math.PI / 2; bell.position.z = .38; inst.add(tube, bell); inst.position.set(0, 1.02, .1); g.add(inst) }
+          const lx = (i - ((big ? 6 : 4) - 1) / 2) * .75, pos2 = new V3(lx, 1.2 + .5 * rh, -.35 * rd).applyAxisAngle(new V3(0, 1, 0), sd.ry).add(new V3(sd.cx, 0, sd.cz));
+          g.position.copy(pos2); g.rotation.y = sd.ry + Math.PI; g.scale.setScalar(.95); envGroup.add(g); band.push({ g, kind, tm, aL, aR, inst, ph: i * .37 }) } } }
     flags = [];
     for (let f = 0; f < (big ? 18 : 6); f++) {
       const sd = sides[f % 4], r = 2 + (f * 7) % (rows - 4), lx = (((f * 37) % 100) / 100 - .5) * sd.len * .85;
@@ -727,7 +741,12 @@ export async function create(api, canvas, modelUrl, qualityName) {
       look = new V3(clamp(vb.x + lead, -PW / 2 + 6, PW / 2 - 6), .4, vb.z * .78 + clamp(bvy * .2, -4, 4) - 1.5);
       if (focus) look.set(tx, .6, tz);
       // zoom: about a third of the pitch in open play, wider for long balls, goal kicks and restarts, tighter in the box
-      W = big ? 40 : 26; W += clamp(bsp - 13, 0, 20) * 1.1; W -= danger * (big ? 7 : 4);
+      // zoom like a TV operator: push in on a player on the ball, pull out as soon as the ball is played long, tighten near goal
+      const own = G.own >= 0, carrier = own ? G.p[G.own] : null, csp = carrier ? Math.hypot(carrier.vx || 0, carrier.vy || 0) : 0, base = big ? 40 : 26;
+      if (own && bsp < 11) { cam.dribT = (cam.dribT || 0) + dt } else cam.dribT = 0;
+      const push = clamp((cam.dribT - .6) / 1.6, 0, 1); // the longer he keeps it, the tighter the shot
+      W = base * (1 - .38 * push * (csp > 3.5 ? 1 : .8)); W += clamp(bsp - 12, 0, 22) * (big ? 1.7 : 1.1); W -= danger * (big ? 8 : 5);
+      W += (big ? 2.2 : 1.2) * Math.sin(performance.now() / 1000 * .37); // a slight drift, never perfectly still
       if (ph == 'restart' || ph == 'half' || ph == 'intro') W += big ? 14 : 8;
       const under = clamp(1 - (PH / 2 - vb.z) / 18, 0, 1); W += under * (big ? 8 : 4); // ball right below the gantry: open up
       if (focus) W = Math.min(W, 18);
@@ -736,7 +755,7 @@ export async function create(api, canvas, modelUrl, qualityName) {
       const k = 5.5, c = 2 * Math.sqrt(k) * 1.05; const acc = new V3().subVectors(look, cam.tgt).multiplyScalar(k).addScaledVector(cam.vel, -c);
       cam.vel.addScaledVector(acc, dt); const mx = 26; if (cam.vel.length() > mx) cam.vel.setLength(mx); cam.tgt.addScaledVector(cam.vel, dt);
       cam.pos.lerp(P, 1 - Math.exp(-dt * 4));
-      cam.bW = lerp(cam.bW, W, 1 - Math.exp(-dt * (W > cam.bW ? 1.8 : 0.9))); // zoom out quickly, zoom in gently
+      cam.bW = lerp(cam.bW, W, 1 - Math.exp(-dt * (W > cam.bW ? 2.4 : 0.8))); // zoom out quickly, zoom in gently
       camera.position.copy(cam.pos); camera.lookAt(cam.tgt);
       const dist = cam.pos.distanceTo(cam.tgt), hf = 2 * Math.atan(cam.bW / 2 / dist), vf = 2 * Math.atan(Math.tan(hf / 2) / camera.aspect) * 180 / Math.PI;
       cam.fov = clamp(vf, 9, 50); camera.fov = cam.fov; camera.updateProjectionMatrix();
@@ -785,6 +804,11 @@ export async function create(api, canvas, modelUrl, qualityName) {
   function render(dt) {
     const t0 = performance.now(), S0 = st(); if (!S0 || !S0.G) return;
     const G = S0.G; envFor(S0); crowdU.time.value += dt; crowdU.cheer.value = lerp(crowdU.cheer.value, G.cheer > 0 ? 1 : 0, Math.min(1, dt * 4));
+    { const sg = S0.song; crowdU.sing.value = lerp(crowdU.sing.value, sg ? sg.fade : 0, Math.min(1, dt * 3)); if (sg) { crowdU.singT.value = sg.team; crowdU.beat.value = sg.beat } else crowdU.beat.value += dt * 1.8;
+      for (const m of band) { const on = sg && sg.team == m.tm && sg.fade > .05, b = on ? sg.beat : crowdU.time.value * .5 + m.ph, hit = Math.max(0, Math.sin(b * Math.PI * 2)), alt = Math.max(0, Math.sin(b * Math.PI * 2 + Math.PI));
+        if (m.kind == 'dr') { m.aL.rotation.x = on ? -1.0 - .75 * hit : -.9; m.aR.rotation.x = on ? -1.0 - .75 * alt : -.9; m.g.position.y += 0; m.inst.rotation.z = on ? .05 * Math.sin(b * Math.PI) : 0 }
+        else { const raise = on ? 1 : 0; m.aL.rotation.x = -1.45 * raise - .1; m.aR.rotation.x = -1.35 * raise - .1; m.inst.visible = true; m.inst.position.y = on ? 1.0 : .62; m.inst.position.z = on ? .1 : .22; m.inst.rotation.x = on ? -.15 + .08 * Math.sin(b * Math.PI) : .9 }
+        m.g.children[0].position.y = .62 + (on ? .025 * Math.abs(Math.sin(b * Math.PI)) : 0) } }
     // ball with contact-frame timing: on a new kick the drawn ball waits at the foot until the leg reaches it, then catches up
     const now = t0 / 1000; bHist.push([now, G.b.x, G.b.y, G.b.z]); while (bHist.length > 40) bHist.shift();
     let lag = 0; if (S0.kickN !== lastBallN) { if (lastBallN >= 0 && !S0.replay) kickVis = { t: 0 }; lastBallN = S0.kickN }
