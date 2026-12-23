@@ -2949,14 +2949,14 @@ function cloudSet(k,v){if(!DB||!UID||writing[k])return;writing[k]=1;DB.doc(`data
 function saveCareer(){if(!ACT)return;ACT.at=Date.now();const k=ACT.slot||ACT.type;CARS[k]=ACT;lsSet(k,ACT);cloudSet(k,ACT)}
 function saveEdits(){lsSet('edits',EDITS);cloudSet('edits',EDITS)}
 CARS.mgr=lsGet('mgr');CARS.plr=lsGet('plr');CARS.ref=lsGet('ref');CARS.world=lsGet('world');CARS.intl=lsGet('intl');EDITS=lsGet('edits')||{};
-(async()=>{
-  try{TTS=await window.claude?.use?.('tts')}catch(e){}
-  try{const u=await window.claude?.use?.('user'),d=await window.claude?.use?.('db');if(!u||!d)return;UID=await u.id();if(!UID)return;DB=d;
+(async()=>{try{TTS=await window.claude?.use?.('tts')}catch(e){}})();
+let CLOUD_DONE=false;const CLOUD=(async()=>{
+  try{const [u,d]=await Promise.all([window.claude?.use?.('user'),window.claude?.use?.('db')]);if(!u||!d)return;UID=await u.id();if(!UID)return;DB=d;
     for(const k of['mgr','plr','ref','world','intl','edits']){const snap=await Promise.race([DB.doc(`data/users/${UID}/${k}`).get(),new Promise(r=>setTimeout(()=>r(null),10000))]);
       if(snap&&snap.exists){const v=snap.data();try{const o=JSON.parse(v.json);if(k=='edits'){EDITS=Object.assign({},o,EDITS)}else{const loc=CARS[k];if(!loc||(o.at||0)>(loc.at||0))CARS[k]=o}}catch(e){}}}
     $('saveNote').textContent='Careers and squad edits save to your account and this browser.';
   }catch(e){}
-})();
+})().finally(()=>{CLOUD_DONE=true});
 
 /* ---------- buttons ---------- */
 $('again').onclick=()=>{if(G&&G.gst)return;if(G&&G.mpk=='online'){mpHostStart();return}if(G&&G.mpk=='local'){mpStartLocal();return}if(G&&G.career=='street')openWorld();else if(G&&G.career=='tour')openTourHub('next');else if(G&&G.career){openHub('next')}else startQuick()};
@@ -3447,28 +3447,42 @@ let CM={tab:'groups',gid:null,prof:null,unsub:[],room:null,groups:[],members:[],
 const cmToday=()=>new Date().toISOString().slice(0,10);
 const cmLvl=xp=>Math.floor(Math.sqrt((xp||0)/60))+1;
 function cmProfDef(){return{coins:0,xp:0,streak:0,lastDaily:'',groups:[],tasks:{d:'',c:{},got:{}},owned:['t:Rookie'],title:'Rookie',col:'',n:UNAME||'Player'}}
-async function cmLoadProf(){if(!DB||!UID)return null;if(CM.prof)return CM.prof;try{const sn=await Promise.race([DB.doc(`data/users/${UID}/cmprofile`).get(),new Promise(r=>setTimeout(()=>r(null),9000))]);CM.prof=Object.assign(cmProfDef(),sn&&sn.exists?sn.data():{})}catch(e){CM.prof=cmProfDef()}
+async function cmLoadProf(){if(!CMDB||!CMUID)return null;if(CM.prof)return CM.prof;try{const sn=await Promise.race([CMDB.doc(`data/users/${CMUID}/cmprofile`).get(),new Promise(r=>setTimeout(()=>r(null),9000))]);CM.prof=Object.assign(cmProfDef(),sn&&sn.exists?sn.data():{})}catch(e){CM.prof=cmProfDef()}
   const P=CM.prof;P.tasks=Object.assign({d:'',c:{},got:{}},P.tasks||{});if(P.tasks.d!=cmToday())P.tasks={d:cmToday(),c:{},got:{}};P.groups=[...(P.groups||[])];P.owned=[...(P.owned||['t:Rookie'])];return P}
 let cmSaving=false,cmDirty=false;
-async function cmSave(){const P=CM.prof;if(!P||!DB||!UID)return;if(cmSaving){cmDirty=true;return}cmSaving=true;try{await DB.doc(`data/users/${UID}/cmprofile`).set(JSON.parse(JSON.stringify(Object.assign({},P,{n:UNAME||P.n}))))}catch(e){}cmSaving=false;if(cmDirty){cmDirty=false;cmSave()}}
+async function cmSave(){const P=CM.prof;if(!P||!CMDB||!CMUID)return;if(cmSaving){cmDirty=true;return}cmSaving=true;try{await CMDB.doc(`data/users/${CMUID}/cmprofile`).set(JSON.parse(JSON.stringify(Object.assign({},P,{n:UNAME||P.n}))))}catch(e){}cmSaving=false;if(cmDirty){cmDirty=false;cmSave()}}
 // progress on daily tasks; matches anywhere in the game count
-async function cmTask(k,n){if(!DB||!UID)return;const P=await cmLoadProf();if(!P)return;if(P.tasks.d!=cmToday())P.tasks={d:cmToday(),c:{},got:{}};P.tasks.c[k]=(P.tasks.c[k]||0)+(n||1);cmSave();if(!$('cm').hidden)cmDraw()}
+async function cmTask(k,n){if(!CMDB)await cmReady();if(!CMDB||!CMUID)return;const P=await cmLoadProf();if(!P)return;if(P.tasks.d!=cmToday())P.tasks={d:cmToday(),c:{},got:{}};P.tasks.c[k]=(P.tasks.c[k]||0)+(n||1);cmSave();if(!$('cm').hidden)cmDraw()}
 async function cmEarn(coins,xp,why){const P=await cmLoadProf();if(!P)return;const l0=cmLvl(P.xp);P.coins+=coins;P.xp+=xp;cmSave();if(G&&scr=='play'||scr=='end'){msg(`+${coins} coins${why?' · '+why:''}`);if(G)G.mt=2.5}
   if(cmLvl(P.xp)>l0&&CM.gid)cmPost({k:'sys',txt:`${UNAME} reached level ${cmLvl(P.xp)}!`});cmPts(Math.round(xp/5))}
-async function cmPts(n){const P=CM.prof;if(!P||!n)return;for(const gid of P.groups.slice(0,8)){try{const ref=DB.doc(`cmgroups/${gid}/members/${UID}`),sn=await ref.get();if(sn.exists){await ref.update({pts:(sn.data().pts||0)+n,n:UNAME,title:P.title});cmGroupTotals(gid)}}catch(e){}}}
-async function cmGroupTotals(gid){try{const ms=await DB.collection(`cmgroups/${gid}/members`).get();let pts=0;ms.docs.forEach(d=>pts+=+d.data().pts||0);await DB.doc(`cmgroups/${gid}`).update({pts,members:ms.size})}catch(e){}}
+async function cmPts(n){const P=CM.prof;if(!P||!n)return;for(const gid of P.groups.slice(0,8)){try{const ref=CMDB.doc(`cmgroups/${gid}/members/${CMUID}`),sn=await ref.get();if(sn.exists){await ref.update({pts:(sn.data().pts||0)+n,n:UNAME,title:P.title});cmGroupTotals(gid)}}catch(e){}}}
+async function cmGroupTotals(gid){try{const ms=await CMDB.collection(`cmgroups/${gid}/members`).get();let pts=0;ms.docs.forEach(d=>pts+=+d.data().pts||0);await CMDB.doc(`cmgroups/${gid}`).update({pts,members:ms.size})}catch(e){}}
 // end of any match: coins and task progress for the player's side
-function cmMatchEnd(){try{if(!G||G.hl||G.bg||!DB||!UID)return;const me=G.gst?1:0,[a,b]=G.sc,my=me?b:a,th=me?a:b;const res=my>th?'win':my==th?'draw':'loss';
+function cmMatchEnd(){try{if(!G||G.hl||G.bg)return;if(!CMDB){cmReady().then(()=>cmMatchEnd2());return}cmMatchEnd2()}catch(e){}}
+function cmMatchEnd2(){try{if(!G||!CMDB||!CMUID)return;const me=G.gst?1:0,[a,b]=G.sc,my=me?b:a,th=me?a:b;const res=my>th?'win':my==th?'draw':'loss';
   cmTask('play');if(my)cmTask('goals',my);if(res=='win')cmTask('win');if(G.mpk=='online'||G.gst)cmTask('pvp');
   cmEarn((res=='win'?50:res=='draw'?20:10)+my*5,res=='win'?40:20,res=='win'?'win bonus':'match played');
   if((G.mpk=='online'||G.gst)&&CM.chal&&CM.chal.gid){const C=CM.chal;CM.chal=null;cmPost({k:'res',txt:`${UNAME} ${res=='win'?'beat':res=='draw'?'drew with':'lost to'} ${C.vs} ${my}–${th}`},C.gid)}}catch(e){}}
-function cmCan(){return !!(DB&&UID)}
-async function openCM(){show('cm');CM.tab=CM.tab||'groups';$('cmBody').innerHTML='<p class="note">Connecting…</p>';
-  if(!cmCan()){$('cmBody').innerHTML='<p>The Community needs the game to be open on claude.ai while you are signed in, so groups, chat and rewards can be saved and shared. It is not available in this view.</p>';return}
+// a small document store kept in this browser, used when the account database is not available (same calls as the db capability)
+function localStore(){const KEY='floodlight.cmstore',rd=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return{}}},wr=o=>{try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}},subs=new Set();
+  const tick=()=>{for(const f of subs)f()};setInterval(tick,700);addEventListener('storage',e=>{if(e.key==KEY)tick()});const ch=()=>setTimeout(tick,0);
+  const snap=(path,o)=>({id:path.split('/').pop(),exists:o!==undefined,data:()=>o===undefined?undefined:JSON.parse(JSON.stringify(o)),metadata:{fromCache:false,hasPendingWrites:false}});
+  const docRef=path=>({id:path.split('/').pop(),path,get:async()=>snap(path,rd()[path]),set:async d=>{const o=rd();o[path]=JSON.parse(JSON.stringify(d));wr(o);ch()},update:async d=>{const o=rd();if(!o[path])throw{code:'invalid_argument'};Object.assign(o[path],JSON.parse(JSON.stringify(d)));wr(o);ch()},delete:async()=>{const o=rd();delete o[path];wr(o);ch()},
+    onSnapshot:n=>{let last=null;const f=()=>{const v=JSON.stringify(rd()[path]??null);if(v!==last){last=v;n(snap(path,rd()[path]))}};f();subs.add(f);return()=>subs.delete(f)}});
+  const coll=(path,ord,lim)=>{const run=()=>{const o=rd(),pre=path+'/',dep=path.split('/').length+1;let ds=Object.keys(o).filter(k=>k.startsWith(pre)&&k.split('/').length==dep).map(k=>({k,v:o[k]}));if(ord)ds.sort((a,b)=>{const x=a.v[ord[0]]??-1e18,y=b.v[ord[0]]??-1e18;return ord[1]=='desc'?y-x:x-y});if(lim)ds=ds.slice(0,lim);const docs=ds.map(d=>snap(d.k,d.v));return{docs,size:docs.length,empty:!docs.length,docChanges:()=>[],metadata:{fromCache:false}}};
+    return{path,doc:id=>docRef(path+'/'+(id||Math.random().toString(36).slice(2,12))),add:async d=>{const r=docRef(path+'/'+Math.random().toString(36).slice(2,12));await r.set(d);return r},orderBy:(f,d)=>coll(path,[f,d],lim),limit:n=>coll(path,ord,n),where:()=>coll(path,ord,lim),get:async()=>run(),
+      onSnapshot:n=>{let last=null;const f=()=>{const r=run(),v=JSON.stringify(r.docs.map(d=>[d.id,d.data()]));if(v!==last){last=v;n(r)}};f();subs.add(f);return()=>subs.delete(f)}}};
+  return{doc:docRef,collection:p=>coll(p)}}
+let CMDB=null,CMUID=null,CMMODE='';
+async function cmReady(){if(!CLOUD_DONE)await Promise.race([CLOUD,new Promise(r=>setTimeout(r,8000))]);const mode=DB&&UID?'cloud':'local';if(mode==CMMODE&&CMDB)return;
+  if(CM.gsub){try{CM.gsub()}catch(e){}CM.gsub=null}cmCloseGroup();CM.prof=null;CMMODE=mode;
+  if(mode=='cloud'){CMDB=DB;CMUID=UID}else{CMDB=localStore();let id=lsGet('cmLocalId');if(!id){id='p'+Math.random().toString(36).slice(2,12);lsSet('cmLocalId',id)}CMUID=id}}
+function cmCan(){return true}
+async function openCM(){show('cm');CM.tab=CM.tab||'groups';$('cmBody').innerHTML='<p class="note">Connecting…</p>';await cmReady();
   const P=await cmLoadProf();if(P.tasks.c.login==null){P.tasks.c.login=1;cmSave()}
-  if(!CM.gsub){CM.gsub=DB.collection('cmgroups').orderBy('pts','desc').limit(200).onSnapshot(sn=>{CM.groups=sn.docs.map(d=>({id:d.id,...d.data()}));if(!$('cm').hidden)cmDraw()},()=>{})}
+  if(!CM.gsub){CM.gsub=CMDB.collection('cmgroups').orderBy('pts','desc').limit(200).onSnapshot(sn=>{CM.groups=sn.docs.map(d=>({id:d.id,...d.data()}));if(!$('cm').hidden)cmDraw()},()=>{})}
   cmDraw()}
-function cmHead(){const P=CM.prof;if(!P)return;$('cmMe').innerHTML=`${esc(UNAME||'Player')} · <span style="color:var(--acc)">${esc(P.title)}</span> · level <b>${cmLvl(P.xp)}</b> · <b>${P.coins}</b> coins`}
+function cmHead(){const P=CM.prof;if(!P)return;$('cmMe').innerHTML=`${esc(UNAME||'Player')} · <span style="color:var(--acc)">${esc(P.title)}</span> · level <b>${cmLvl(P.xp)}</b> · <b>${P.coins}</b> coins${CMMODE=='local'?' · saved on this device':''}`}
 function cmDraw(){cmHead();document.querySelectorAll('#cmTabs [data-cmt]').forEach(b=>b.classList.toggle('on',b.dataset.cmt==(CM.gid&&CM.tab=='group'?'mine':CM.tab)));const B=$('cmBody'),P=CM.prof;if(!P)return;
   if(CM.tab=='groups'){const q=CM.q.toLowerCase(),gs=CM.groups.filter(g=>!q||String(g.name||'').toLowerCase().includes(q));
     B.innerHTML=`<div class="opts" style="margin:0"><label>Search groups<input type="text" id="cmQ" value="${esc(CM.q)}" placeholder="Group name"></label></div>
@@ -3492,18 +3506,18 @@ function cmDraw(){cmHead();document.querySelectorAll('#cmTabs [data-cmt]').forEa
     B.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const id=b.dataset.buy,[k,v]=[id.slice(0,1),id.slice(2)],it=CMSHOP.find(x=>x[0]==k&&x[1]==v);if(!it)return;if(!P.owned.includes(id)&&it[2]>0){if(P.coins<it[2])return;P.coins-=it[2];P.owned.push(id)}if(k=='t')P.title=v;else P.col=v;cmSave();cmDraw()})}}
 async function cmCreate(){const name=unameClean($('cmGN').value).slice(0,24),motto=String($('cmGM').value||'').replace(/\s+/g,' ').trim().slice(0,60);if(name.length<3){$('cmGN').focus();$('cmGN').placeholder='At least 3 characters';return}
   const P=CM.prof;if(P.groups.length>=8){alertMsg('You can be in up to 8 groups. Leave one first.');return}
-  try{const ref=DB.collection('cmgroups').doc();await ref.set({name,motto,col:CM.gc||0,ownerId:UID,ownerName:UNAME||'Player',t:Date.now(),pts:0,members:1});await DB.doc(`cmgroups/${ref.id}/members/${UID}`).set({n:UNAME||'Player',t:Date.now(),pts:0,title:P.title,role:'owner'});
+  try{const ref=CMDB.collection('cmgroups').doc();await ref.set({name,motto,col:CM.gc||0,ownerId:CMUID,ownerName:UNAME||'Player',t:Date.now(),pts:0,members:1});await CMDB.doc(`cmgroups/${ref.id}/members/${CMUID}`).set({n:UNAME||'Player',t:Date.now(),pts:0,title:P.title,role:'owner'});
     P.groups.push(ref.id);cmSave();cmPost({k:'sys',txt:`${UNAME} created the group. Welcome!`},ref.id);cmOpenGroup(ref.id)}catch(e){alertMsg(e&&e.code=='quota_exceeded'?'The community is full right now.':'Could not create the group. You may only have view access to this game.')}}
 async function cmJoin(gid){const P=CM.prof;if(P.groups.includes(gid))return cmOpenGroup(gid);if(P.groups.length>=8){alertMsg('You can be in up to 8 groups. Leave one first.');return}
-  try{await DB.doc(`cmgroups/${gid}/members/${UID}`).set({n:UNAME||'Player',t:Date.now(),pts:0,title:P.title,role:'member'});P.groups.push(gid);cmSave();cmGroupTotals(gid);cmPost({k:'sys',txt:`${UNAME} joined the group.`},gid);cmOpenGroup(gid)}catch(e){alertMsg('Could not join the group. You may only have view access to this game.')}}
-async function cmLeave(gid){const P=CM.prof;try{await DB.doc(`cmgroups/${gid}/members/${UID}`).delete()}catch(e){}P.groups=P.groups.filter(x=>x!=gid);cmSave();cmPost({k:'sys',txt:`${UNAME} left the group.`},gid);cmGroupTotals(gid);cmCloseGroup();CM.tab='groups';cmDraw()}
+  try{await CMDB.doc(`cmgroups/${gid}/members/${CMUID}`).set({n:UNAME||'Player',t:Date.now(),pts:0,title:P.title,role:'member'});P.groups.push(gid);cmSave();cmGroupTotals(gid);cmPost({k:'sys',txt:`${UNAME} joined the group.`},gid);cmOpenGroup(gid)}catch(e){alertMsg('Could not join the group. You may only have view access to this game.')}}
+async function cmLeave(gid){const P=CM.prof;try{await CMDB.doc(`cmgroups/${gid}/members/${CMUID}`).delete()}catch(e){}P.groups=P.groups.filter(x=>x!=gid);cmSave();cmPost({k:'sys',txt:`${UNAME} left the group.`},gid);cmGroupTotals(gid);cmCloseGroup();CM.tab='groups';cmDraw()}
 function alertMsg(t){const B=$('cmBody');const p=document.createElement('p');p.className='note';p.style.color='#ff9a8a';p.textContent=t;B.prepend(p);setTimeout(()=>p.remove(),5000)}
 function cmCloseGroup(){for(const u of CM.unsub)try{u()}catch(e){}CM.unsub=[];if(CM.room){try{CM.room.leave()}catch(e){}CM.room=null}CM.gid=null;CM.chat=[];CM.members=[];CM.online=[]}
 async function cmOpenGroup(gid){cmCloseGroup();CM.gid=gid;CM.tab='group';cmDraw();
-  CM.unsub.push(DB.collection(`cmgroups/${gid}/chat`).orderBy('t','desc').limit(80).onSnapshot(sn=>{CM.chat=sn.docs.map(d=>({id:d.id,...d.data()})).reverse();if(CM.tab=='group'&&CM.gid==gid)cmDrawChat()},()=>{}));
-  CM.unsub.push(DB.collection(`cmgroups/${gid}/members`).orderBy('pts','desc').limit(300).onSnapshot(sn=>{CM.members=sn.docs.map(d=>({id:d.id,...d.data()}));if(CM.tab=='group'&&CM.gid==gid)cmDrawSide()},()=>{}));
-  const room=await mpRoom();if(room&&room.join&&CM.gid==gid){try{const r=await room.join('cmg-'+gid.toLowerCase().replace(/[^a-z0-9_.-]/g,'').slice(0,40));if(CM.gid!=gid){r.leave();return}CM.room=r;r.presence({n:UNAME||'Player',u:UID,s:'online'}).catch(()=>{});CM.unsub.push(r.onPeers(ch=>{CM.online=ch.peers.filter(p=>p.presence&&p.presence.u).map(p=>({u:String(p.presence.u),n:String(p.presence.n||'Player').slice(0,16),me:p.isMe}));cmDrawSide()},()=>{}))}catch(e){}}}
-function cmDrawGroup(){const g=CM.groups.find(x=>x.id==CM.gid)||{name:'Group'},B=$('cmBody'),own=g.ownerId==UID;
+  CM.unsub.push(CMDB.collection(`cmgroups/${gid}/chat`).orderBy('t','desc').limit(80).onSnapshot(sn=>{CM.chat=sn.docs.map(d=>({id:d.id,...d.data()})).reverse();if(CM.tab=='group'&&CM.gid==gid)cmDrawChat()},()=>{}));
+  CM.unsub.push(CMDB.collection(`cmgroups/${gid}/members`).orderBy('pts','desc').limit(300).onSnapshot(sn=>{CM.members=sn.docs.map(d=>({id:d.id,...d.data()}));if(CM.tab=='group'&&CM.gid==gid)cmDrawSide()},()=>{}));
+  const room=await mpRoom();if(room&&room.join&&CM.gid==gid){try{const r=await room.join('cmg-'+gid.toLowerCase().replace(/[^a-z0-9_.-]/g,'').slice(0,40));if(CM.gid!=gid){r.leave();return}CM.room=r;r.presence({n:UNAME||'Player',u:CMUID,s:'online'}).catch(()=>{});CM.unsub.push(r.onPeers(ch=>{CM.online=ch.peers.filter(p=>p.presence&&p.presence.u).map(p=>({u:String(p.presence.u),n:String(p.presence.n||'Player').slice(0,16),me:p.isMe}));cmDrawSide()},()=>{}))}catch(e){}}}
+function cmDrawGroup(){const g=CM.groups.find(x=>x.id==CM.gid)||{name:'Group'},B=$('cmBody'),own=g.ownerId==CMUID;
   B.innerHTML=`<div class="cmg" style="margin-top:0"><div class="em" style="background:${CMCOL[g.col|0]||CMCOL[0]}">${esc(String(g.name||'?').slice(0,2).toUpperCase())}</div><div><b>${esc(String(g.name||'Group').slice(0,24))}</b><span>${esc(String(g.motto||'').slice(0,60))}</span></div><button class="go alt sbtn" id="cmLeave">${own?'Leave (you own it)':'Leave'}</button></div>
   <div class="cmwrap"><div><div class="cmchat" id="cmChat"></div><div class="cmin"><input type="text" id="cmMsg" maxlength="200" placeholder="Say something to the group…"><button class="go" id="cmSend">Send</button></div>
   <button class="go alt sbtn" id="cmOpenCh" style="margin-top:8px">Post an open challenge (anyone can accept)</button></div><div class="cmside" id="cmSide"></div></div>`;
@@ -3512,20 +3526,20 @@ function cmName(m){return`<span class="who" style="color:${/^#[0-9a-f]{6}$/i.tes
 function cmDrawChat(){const box=$('cmChat');if(!box)return;const atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<40;
   box.innerHTML=CM.chat.length?CM.chat.map(m=>{const tm=new Date(+m.t||0).toTimeString().slice(0,5),txt=esc(String(m.txt||'').slice(0,200));
     if(m.k=='sys'||m.k=='res')return`<div class="cmm cms">${m.k=='res'?'🏆 ':''}${txt}<span class="tm">${tm}</span></div>`;
-    if(m.k=='ch'){const mine=m.by==UID,forMe=!m.to||m.to==UID,open=Date.now()-(+m.t||0)<10*60e3&&!m.taken;return`<div class="cmm ch">⚔️ ${cmName(m)} ${m.to?`challenges <b>${esc(String(m.toN||'').slice(0,16))}</b>`:'posted an open challenge'}<span class="tm">${tm}</span><br>${mine?`<span class="note">${m.taken?'Accepted':open?'Waiting in your room…':'Expired'}</span>`:open&&forMe?`<button class="go sbtn" data-acc="${esc(m.id)}">Accept and play</button>`:`<span class="note">${m.taken?'Accepted':'Expired'}</span>`}</div>`}
+    if(m.k=='ch'){const mine=m.by==CMUID,forMe=!m.to||m.to==CMUID,open=Date.now()-(+m.t||0)<10*60e3&&!m.taken;return`<div class="cmm ch">⚔️ ${cmName(m)} ${m.to?`challenges <b>${esc(String(m.toN||'').slice(0,16))}</b>`:'posted an open challenge'}<span class="tm">${tm}</span><br>${mine?`<span class="note">${m.taken?'Accepted':open?'Waiting in your room…':'Expired'}</span>`:open&&forMe?`<button class="go sbtn" data-acc="${esc(m.id)}">Accept and play</button>`:`<span class="note">${m.taken?'Accepted':'Expired'}</span>`}</div>`}
     return`<div class="cmm">${m.title?`<span class="ttl">${esc(String(m.title).slice(0,10))}</span>`:''}${cmName(m)}${txt}<span class="tm">${tm}</span></div>`}).join(''):'<div class="cmm cms">No messages yet. Say hello!</div>';
   box.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>cmAccept(b.dataset.acc));if(atEnd||!box.dataset.init){box.scrollTop=box.scrollHeight;box.dataset.init=1}}
 function cmDrawSide(){const sd=$('cmSide');if(!sd)return;const on=new Map(CM.online.map(o=>[o.u,o]));
-  sd.innerHTML=`<h4>Online now (${on.size})</h4>${[...on.values()].map(o=>`<div class="row"><span><span class="dotg"></span>${esc(o.n)}${o.u==UID?' (you)':''}</span>${o.u!=UID?`<button class="go sbtn" data-chal="${esc(o.u)}" data-chn="${esc(o.n)}">Challenge</button>`:''}</div>`).join('')||'<div class="note">Nobody else is here right now.</div>'}
+  sd.innerHTML=`<h4>Online now (${on.size})</h4>${[...on.values()].map(o=>`<div class="row"><span><span class="dotg"></span>${esc(o.n)}${o.u==CMUID?' (you)':''}</span>${o.u!=CMUID?`<button class="go sbtn" data-chal="${esc(o.u)}" data-chn="${esc(o.n)}">Challenge</button>`:''}</div>`).join('')||'<div class="note">Nobody else is here right now.</div>'}
   <h4 style="margin-top:12px">Members · leaderboard</h4>${CM.members.map((m,i)=>`<div class="row"><span>${i+1}. ${esc(String(m.n||'Player').slice(0,16))}${m.role=='owner'?' 👑':''}</span><b>${+m.pts||0}</b></div>`).join('')}`;
   sd.querySelectorAll('[data-chal]').forEach(b=>b.onclick=()=>cmChallenge(b.dataset.chal,b.dataset.chn))}
 let cmLastSend=0;
-async function cmPost(m,gid){gid=gid||CM.gid;if(!gid||!DB)return;const P=CM.prof||{};try{await DB.collection(`cmgroups/${gid}/chat`).add(Object.assign({by:UID,n:UNAME||'Player',title:P.title||'',col:P.col||'',t:Date.now()},m));
-  if(Math.random()<.15){const old=await DB.collection(`cmgroups/${gid}/chat`).orderBy('t','desc').limit(400).get();for(const d of old.docs.slice(250))DB.doc(`cmgroups/${gid}/chat/${d.id}`).delete().catch(()=>{})}}catch(e){if(gid==CM.gid)alertMsg(e&&e.code=='quota_exceeded'?'The chat is full right now.':'Your message could not be sent.')}}
+async function cmPost(m,gid){gid=gid||CM.gid;if(!gid||!CMDB)return;const P=CM.prof||{};try{await CMDB.collection(`cmgroups/${gid}/chat`).add(Object.assign({by:CMUID,n:UNAME||'Player',title:P.title||'',col:P.col||'',t:Date.now()},m));
+  if(Math.random()<.15){const old=await CMDB.collection(`cmgroups/${gid}/chat`).orderBy('t','desc').limit(400).get();for(const d of old.docs.slice(250))CMDB.doc(`cmgroups/${gid}/chat/${d.id}`).delete().catch(()=>{})}}catch(e){if(gid==CM.gid)alertMsg(e&&e.code=='quota_exceeded'?'The chat is full right now.':'Your message could not be sent.')}}
 function cmSendMsg(){const i=$('cmMsg'),t=String(i.value||'').replace(/\s+/g,' ').trim().slice(0,200);if(!t)return;if(Date.now()-cmLastSend<1500)return;cmLastSend=Date.now();i.value='';cmPost({k:'msg',txt:t});cmTask('chat')}
 // challenges: the challenger opens a private online room; the challenged accepts from the chat and joins it
 function cmChallenge(to,toN){const code=mpCode();CM.chal={gid:CM.gid,vs:toN||'a group member'};cmPost({k:'ch',to:to||'',toN:toN||'',code});show('mp');mpOpenUI&&mpOpenUI();$('mpPub').value='0';mpOpen(code,'host')}
-async function cmAccept(id){const m=CM.chat.find(x=>x.id==id);if(!m||!/^[A-Z0-9]{4,6}$/.test(String(m.code)))return;CM.chal={gid:CM.gid,vs:String(m.n||'').slice(0,16)};try{await DB.doc(`cmgroups/${CM.gid}/chat/${id}`).update({taken:UID})}catch(e){}show('mp');mpOpenUI&&mpOpenUI();mpOpen(String(m.code),'guest')}
+async function cmAccept(id){const m=CM.chat.find(x=>x.id==id);if(!m||!/^[A-Z0-9]{4,6}$/.test(String(m.code)))return;CM.chal={gid:CM.gid,vs:String(m.n||'').slice(0,16)};try{await CMDB.doc(`cmgroups/${CM.gid}/chat/${id}`).update({taken:CMUID})}catch(e){}show('mp');mpOpenUI&&mpOpenUI();mpOpen(String(m.code),'guest')}
 document.querySelectorAll('#cmTabs [data-cmt]').forEach(b=>b.onclick=()=>{cmCloseGroup();CM.tab=b.dataset.cmt;cmDraw()});
 $('cm').querySelector('[data-back]').addEventListener('click',()=>cmCloseGroup());
 $('mCM').onclick=openCM;
