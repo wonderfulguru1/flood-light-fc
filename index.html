@@ -40,7 +40,7 @@ header p{margin:0;max-width:64ch;color:var(--mut)}
 .team.r{justify-content:flex-end}
 .chip{width:16px;height:16px;border-radius:3px;flex:none;border:2px solid #fff3}
 .score{font-family:Teko,sans-serif;font-size:40px;line-height:1;background:#000;padding:2px 14px;border-radius:6px;min-width:96px;text-align:center}
-.clk{font-family:Teko,sans-serif;font-size:24px;color:var(--acc);min-width:44px;text-align:center}
+.clk{font-family:Teko,sans-serif;font-size:24px;color:var(--acc);min-width:66px;text-align:center;font-variant-numeric:tabular-nums}
 .ib{background:transparent;border:1px solid var(--line);border-radius:8px;min-width:44px;height:40px;cursor:pointer;padding:0 8px;font-size:14px;font-weight:700}
 .ib:hover{border-color:var(--acc)}
 .ib.off{opacity:.45}
@@ -193,7 +193,7 @@ select,input[type=text],input[type=number]{height:44px;font-size:16px;background
 <main class="wrap">
   <div class="board">
     <div class="team"><span class="chip" id="c0"></span><span class="nm" id="n0">HOME</span></div>
-    <div class="clk" id="clk">0'</div>
+    <div class="clk" id="clk">00:00</div>
     <div class="score"><span id="s0">0</span> – <span id="s1">0</span></div>
     <div class="team r"><span class="nm" id="n1">AWAY</span><span class="chip" id="c1"></span></div>
     <button class="ib" id="vo" title="Spoken commentary">Voice</button>
@@ -1896,7 +1896,7 @@ let hudK='';
 function hud(){if(G){const w=!!(G.mgrW&&scr=='play');if($('subQ').hidden==w){$('subQ').hidden=!w;$('spdB').hidden=!w}if(w)$('spdB').textContent=(G.wsp||1)+'×'}
   if(!G)return;const cp=G.p[G.ctrl];
   const fd=ACT&&ACT.feed&&ACT.feed.length&&scr=='play'?ACT.feed[Math.floor(performance.now()/7000)%Math.min(8,ACT.feed.length)]:null;
-  const mins=(HL&&HL.kind=='syn'&&HL.clips[HL.i]?HL.clips[HL.i].min:Math.min(90,Math.floor(G.t/G.len*90)))+"'",tick=G.mt>0?G.msg:fd?'Latest · '+fd.t:'',k=[G.sc[0],G.sc[1],mins,cp.n,tick,TEAM[0].ci,TEAM[1].ci,G.ref,G.refSt.dec,G.spect,G.hcs?G.hcs.map(h=>h[0]+''+h[3]).join():'',G.pvn?G.pvn.join():''].join('|');
+  const gs=HL&&HL.kind=='syn'&&HL.clips[HL.i]?HL.clips[HL.i].min*60:Math.min(5400,Math.floor(G.t/G.len*5400)),mins=String(Math.floor(gs/60)).padStart(2,'0')+':'+String(gs%60).padStart(2,'0'),tick=G.mt>0?G.msg:fd?'Latest · '+fd.t:'',k=[G.sc[0],G.sc[1],mins,cp.n,tick,TEAM[0].ci,TEAM[1].ci,G.ref,G.refSt.dec,G.spect,G.hcs?G.hcs.map(h=>h[0]+''+h[3]).join():'',G.pvn?G.pvn.join():''].join('|');
   $('en').style.width=(cp.en*100).toFixed(0)+'%';
   if(k==hudK)return;hudK=k;
   $('s0').textContent=G.sc[0];$('s1').textContent=G.sc[1];$('clk').textContent=mins;
