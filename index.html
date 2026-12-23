@@ -114,6 +114,8 @@ svg.pface{vertical-align:middle;border-radius:10px;flex:none;margin-right:6px}
 #load{position:absolute;inset:0;z-index:60;display:grid;place-items:center;overflow:hidden;padding:12px;
   background:radial-gradient(120% 70% at 50% 115%,#1f6b34 0%,#0f3b1d 38%,#050b07 72%),#050b07}
 #load[hidden]{display:none}
+.rmrow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:8px 10px;margin:6px 0;border:1px solid var(--line);border-radius:10px;background:#0f1f15}
+.rmrow b{display:block;color:var(--ink);font-size:15px}.rmrow span{font-size:12px;color:var(--mut)}.rmrow button{margin:0;padding:8px 14px}
 .cust{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:start}
 @media(max-width:640px){.cust{grid-template-columns:1fr}}
 .cust .prev{background:radial-gradient(circle at 50% 30%,#1d4a2c,#0b1a10);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;position:sticky;top:0}
@@ -195,6 +197,7 @@ select,input[type=text],input[type=number]{height:44px;font-size:16px;background
     <div class="score"><span id="s0">0</span> – <span id="s1">0</span></div>
     <div class="team r"><span class="nm" id="n1">AWAY</span><span class="chip" id="c1"></span></div>
     <button class="ib" id="vo" title="Spoken commentary">Voice</button>
+    <button class="ib" id="subQ" title="Substitutions (S)" hidden>SUBS</button><button class="ib" id="spdB" title="Match speed (F)" hidden>1×</button>
     <button class="ib" id="camB" title="Change camera (V)">CAM</button>
     <button class="ib" id="snd" title="Sound effects">SFX</button>
     <button class="ib" id="pz" title="Pause (P)">II</button>
@@ -244,7 +247,7 @@ select,input[type=text],input[type=number]{height:44px;font-size:16px;background
           <button class="mode" id="mMP"><b>Online PvP & multiplayer</b><span>Play a friend online with a room code, or two to four players on one device (keyboard or gamepads), or online with a friend. Play against each other, or team up against the AI.</span></button>
           <button class="mode" id="mIntl"><b>International</b><span>World Cup, Euros, Copa América, AFCON or Nations League with your nation.</span></button>
         </div>
-        <div class="opts">
+        <div id="optsPark" hidden><div class="opts" id="matchOpts">
           <label>Mode<select id="mode"><option value="11">11v11 full pitch</option><option value="3">3v3 + keepers</option></select></label>
           <label>Difficulty<select id="diff"><option value="0">Beginner</option><option value="1">Amateur</option><option value="2" selected>Pro</option><option value="3">Legend</option></select></label>
           <label>Your celebration<select id="mycel"><option value="">Mix it up (varies)</option><option value="siu">"Siuuu!" jump</option><option value="sky">Pointing to the sky</option><option value="samba">Samba and heart hands</option><option value="cross">Arms folded</option><option value="flute">Playing the flute</option><option value="surf">Surfing the wave</option><option value="jude">Arms out to the fans</option><option value="kane">Fist aloft</option><option value="ear">Hand to the ear</option><option value="shh">Shushing the crowd</option><option value="dive">Full-length dive</option><option value="vini">Corner-flag dance</option><option value="fist">Fist raised high</option><option value="zen">Meditating</option><option value="robot">The robot</option><option value="baby">Rocking the baby</option><option value="phone">Phone call</option><option value="salute">The salute</option><option value="bow">Taking a bow</option><option value="slide">Knee slide</option><option value="plane">Aeroplane</option><option value="flip">Somersault</option><option value="leap">Jump for joy</option><option value="pump">Fist pump</option></select></label>
@@ -259,7 +262,7 @@ select,input[type=text],input[type=number]{height:44px;font-size:16px;background
           <label>Camera (V to change)<select id="cam"><option value="broad">Broadcast</option><option value="dyn">Dynamic</option><option value="wide">Wide</option><option value="high">Tactical overhead</option><option value="player">Player-focused</option><option value="tele">Close-up</option><option value="end">End to end (behind the goal)</option></select></label>
           <label>Weather<select id="wx"><option value="0">Clear</option><option value="1">Rain</option><option value="2">Downpour</option><option value="3">Stormy (wind, thunder and lightning)</option><option value="4">Calm (still and dry)</option></select></label>
           <label>Match length<select id="len"><option value="120">2 min</option><option value="180" selected>3 min</option><option value="300">5 min</option><option value="480">8 min</option><option value="600">10 min</option><option value="900">15 min</option><option value="1200">20 min</option><option value="1800">30 min</option><option value="2700">45 min</option><option value="3600">1 hour</option><option value="5400">1 hr 30 min (real time)</option></select></label>
-        </div>
+        </div></div>
         <p class="note" id="saveNote">Careers save to this browser. Sign in to claude.ai and they also follow your account.</p>
       </div>
     </div>
@@ -280,12 +283,18 @@ select,input[type=text],input[type=number]{height:44px;font-size:16px;background
             <button class="go" id="mpLocal">Start local match</button></div>
           <div class="side"><h3>Online</h3>
             <label class="note">Your username<input type="text" id="mpName" maxlength="16" value="Player"></label>
-            <button class="go" id="mpHost">Create a room</button>
+            <div id="mpMake"><label class="note">Room name<input type="text" id="mpRName" maxlength="24" placeholder="My room"></label>
+            <label class="note">Who can join<select id="mpPub"><option value="1">Public: listed in Open rooms for anyone to join</option><option value="0">Private: only people with the code</option></select></label>
+            <label class="note">Spectators<select id="mpSpec"><option value="1">Allow people to watch</option><option value="0">No spectators</option></select></label>
+            <button class="go" id="mpHost">Create a room</button></div>
             <div id="mpJoinRow" style="display:grid;grid-template-columns:1fr auto;gap:8px"><input type="text" id="mpCodeIn" maxlength="6" placeholder="Room code" style="text-transform:uppercase"><button class="go alt" id="mpJoin" style="margin:0">Join</button></div>
             <p class="big" id="mpCodeOut" style="font-size:34px;letter-spacing:4px;margin:0"></p>
             <p class="note" id="mpStat"></p>
             <p class="note" id="mpNet"></p>
+            <p class="note" id="mpWho"></p>
             <button class="go" id="mpGo" hidden>Start online match</button><button class="go alt" id="mpLeave" hidden>Leave room</button>
+            <h3 style="margin:14px 0 4px">Open rooms <span class="note" id="mpOnline"></span></h3>
+            <div id="mpRooms" class="note">Looking for rooms…</div>
             <p class="note">Both players need a good, steady internet connection (under about 200 ms). The game checks it once you are connected and warns you if the match will lag. The person who creates the room picks the teams and runs the match. Your friend needs Editor or Contributor access to this game, opens it, and joins with the code.</p></div>
         </div>
         <button class="go alt" data-back>Back</button>
@@ -300,6 +309,11 @@ select,input[type=text],input[type=number]{height:44px;font-size:16px;background
           <div class="side"><h3>Opponent</h3><select id="ql1"></select><select id="qc1"></select><div class="str" id="qs1"></div><button class="mini" data-edit="1">Edit squad</button></div>
         </div>
         <div class="opts"><label>Your kit<select id="kit"><option value="Home">Home kit</option><option value="Away">Away kit</option></select></label><label>Your tactic<select id="tac"><option value="pos">Possession game</option><option value="cnt">Quick counter</option><option value="lng">Long ball</option></select></label></div>
+        <div class="side" style="margin-top:10px"><h3>Created players</h3>
+          <div class="opts" style="margin:0"><label>Add to your team<select id="cpPick"></select></label><label>You control<select id="cpCtl"><option value="0">The whole team</option><option value="1">Only my created player</option></select></label></div>
+          <div class="str" id="cpInfo"></div>
+          <button class="mini" id="cpNew">Create a player</button> <button class="mini" id="cpEdit">Edit selected</button></div>
+        <h3 style="margin:12px 0 0">Match settings</h3><div id="qOptsSlot"></div>
         <button class="go" id="qGo">Kick off</button><button class="go alt" data-back>Back</button>
       </div>
     </div>
@@ -384,6 +398,21 @@ select,input[type=text],input[type=number]{height:44px;font-size:16px;background
         <button class="go alt" id="tExit">Save and exit to menu</button>
       </div>
     </div>
+    <div class="ov" id="cpEd" hidden>
+      <div class="card wide">
+        <h2 id="cpT">Create a player</h2>
+        <div class="cust">
+          <div class="prev"><div id="cpFace"></div><div class="big" id="cpOvr" style="font-size:54px;margin:4px 0 0">75</div><div class="stat">overall</div><div class="stat" id="cpPosT"></div><button class="go alt" id="cpLook" style="margin:10px 0 0;padding:8px 10px">Customise look</button></div>
+          <div>
+            <div class="opts" style="margin:0 0 8px"><label>Name<input type="text" id="cpName" maxlength="22" placeholder="e.g. T. Adeyemi"></label><label>Position<select id="cpPos"><option value="FWD">Striker</option><option value="WNG">Winger</option><option value="MID">Midfielder</option><option value="DEF">Defender</option><option value="GK">Goalkeeper</option></select></label><label>Shirt number<input type="number" id="cpNo" min="1" max="99"></label></div>
+            <div class="grp"><b>Set every rating to: <span id="cpAllV"></span></b><input type="range" id="cpAll" min="40" max="99" step="1"></div>
+            <div id="cpStats"></div>
+          </div>
+        </div>
+        <button class="go" id="cpSave">Save player</button><button class="go alt" id="cpDel" hidden>Delete player</button><button class="go alt" id="cpBack">Back</button>
+      </div>
+    </div>
+
     <div class="ov" id="cust" hidden>
       <div class="card wide">
         <h2 id="cuT">Create your player</h2>
@@ -411,6 +440,7 @@ select,input[type=text],input[type=number]{height:44px;font-size:16px;background
         <div class="row2" style="align-items:end"><div><h2 id="hubT"></h2><div class="str" id="hubS"></div></div><div style="text-align:right" class="str" id="hubR"></div></div>
         <div class="tabs" id="tabs"></div>
         <div id="hubBody"></div>
+        <details id="hubOpts" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Match settings</summary><div id="hOptsSlot"></div></details>
         <div class="row2" style="margin-top:12px" id="hubAct"></div>
         <button class="go alt" id="hubMenu">Save and exit to menu</button>
       </div>
@@ -545,7 +575,7 @@ const HAIR=['#120c08','#2b1a0e','#0d0d0d','#5a3a1a','#1a1a1a','#3a2412','#c9a24a
 const FSKIN=['#f6d2b5','#eebd96','#d9a47a','#c68642','#a86b3c','#8d5524','#6b3e1f','#4a2a15','#e8b98c','#7a4a2a'];
 const FHAIR=['#0d0b0a','#1f150e','#3b2413','#5a3a1a','#8a5a2b','#b8874a','#d8b46a','#6e6e6e','#2a2a2a','#a23b1c','#e6d3a3','#151515'];
 const FACES={};
-function face(name,col,sec,sz,lk){sz=sz||40;if(!lk&&typeof ACT!='undefined'&&ACT&&ACT.player&&ACT.player.look&&name==ACT.player.name)lk=ACT.player.look;const key=name+col+sz+(lk?JSON.stringify(lk):'');if(FACES[key])return FACES[key];
+function face(name,col,sec,sz,lk){sz=sz||40;if(!lk&&typeof ACT!='undefined'&&ACT&&ACT.player&&ACT.player.look&&name==ACT.player.name)lk=ACT.player.look;if(!lk&&typeof ACT!='undefined'&&!ACT&&typeof CPL!='undefined'){const c=CPL.find(x=>x.name==name);if(c&&c.look)lk=c.look}const key=name+col+sz+(lk?JSON.stringify(lk):'');if(FACES[key])return FACES[key];
   let h=hash(name||'?');const r=n=>{h=Math.imul(h^h>>>15,2246822507)>>>0;h=Math.imul(h^h>>>13,3266489909)>>>0;return((h^h>>>16)>>>0)%n};
   col=col||'#3d7bff';sec=sec||'#ffffff';let sk=FSKIN[r(FSKIN.length)],dark=lum(sk)<120,hc=dark&&r(3)?FHAIR[r(3)]:FHAIR[r(FHAIR.length)],st=r(10),bd=r(6),ey=r(3),br=r(3),mo=r(3),hb=r(14)==0,fw=17+r(4),fh=20+r(3),ex=r(2);
   if(lk){sk=FSKIN[lk.sk]||sk;hc=FHAIR[lk.hc]||hc;st=lk.hs;bd=lk.bd;hb=!!lk.hb}
@@ -587,7 +617,7 @@ const WET=[0,.7,1,1,0];
 const dir=t=>t?-1:1,gX=t=>t?0:PW,oX=t=>t?PW:0,gkOf=t=>G.p[t*G.n];
 let S={mode:11,wx:0,diff:2,tac:'pos',len:180,c0:CLUBS.findIndex(c=>c[1]=='Arsenal'),c1:CLUBS.findIndex(c=>c[1]=='Real Madrid'),vo:true,tod:0},G=null,scr='menu',muted=false;
 let TEAM=[{name:'Home',short:'HOM',col:'#ff4d3d',dk:'#8f1e14',gk:'#ffd23f',gkd:'#8a6d00'},{name:'Away',short:'AWY',col:'#3d7bff',dk:'#16348a',gk:'#5ef2c2',gkd:'#177a5b'}];
-let EDITS={},CARS={mgr:null,plr:null,ref:null,world:null,intl:null},ACT=null,TOUR=null,SQO=null;
+let MGRW=false,EDITS={},CARS={mgr:null,plr:null,ref:null,world:null,intl:null},ACT=null,TOUR=null,SQO=null;
 const K={},IN={jx:0,jy:0,q:[],chg:-1,pow:.5},CAM={x:52,y:34};
 const D=()=>DIFF[S.diff]||DIFF[2];
 
@@ -661,9 +691,10 @@ function newGame(o){
       a.spd*=sc*MD.spd;a.acc*=sc*.95;if(role=='GK')a.ref*=t&&!o.pvp?d.gk:d.myGk;
       G.p.push({i:G.p.length,t,k,n:pl.n,no:MD.n==4?NO11[si]:NO11[k],o:pl.o,role,fx:f[0],fy:f[1],a,me:!!pl.me,
         x:0,y:0,vx:0,vy:0,f:t?Math.PI:0,en:1,cool:0,stun:0,tk:0,dec:0,ph:R()*6,sk:hash(pl.n)%8,gs:'pos',gt:0,scd:0,dv:1,mv:null,skc:0,
-        st:{g:0,a:0,pa:0,pc:0,tk:0,sh:0,on:0}});{const q=G.p[G.p.length-1];if(q.me&&ACT&&ACT.player&&ACT.player.look&&!o.hl){q.look=ACT.player.look;q.no=q.look.no||q.no;lookAttr(q.a,q.look)}}});
+        st:{g:0,a:0,pa:0,pc:0,tk:0,sh:0,on:0}});{const q=G.p[G.p.length-1];if(q.me&&ACT&&ACT.player&&ACT.player.look&&!o.hl){q.look=ACT.player.look;q.no=q.look.no||q.no;lookAttr(q.a,q.look)}else if(pl.cp&&!ACT){const c=CPL.find(x=>x.id==pl.cp);if(c){cpAttr(q.a,role,c);if(role!='GK'){q.a.spd*=sc*MD.spd;q.a.acc*=sc*.95}q.no=c.no||q.no;if(c.look){q.look=c.look;lookAttr(q.a,c.look)}if(role=='GK')q.a.ref*=t&&!o.pvp?d.gk:d.myGk}}}});
   });
   const me=G.p.find(p=>p.me&&p.t==0);if(me)G.me=me.i;
+  if(MGRW&&o.career&&!o.hl&&!o.bg){G.spect=1;G.mgrW=1;G.wsp=1}MGRW=false;
   if(ACT&&ACT.morale&&ACT.type!='ref'&&TEAM[0].ci==ACT.club&&!o.hl&&!o.street){const m=1+ACT.morale*.006;for(const p of G.p)if(p.t==0&&!p.me){p.a.spd*=m;p.a.acc*=m;p.a.fin=cl(p.a.fin*m,.1,.99);p.a.pas=cl(p.a.pas*m,.1,.99)}}
   if(me&&ACT&&ACT.world&&!o.street){const W=ACT.world,b=W.boost,bo=W.boots||0;me.a.fin=cl(me.a.fin+b.fin*.012+bo*.015,.1,.99);me.a.pas=cl(me.a.pas+b.pas*.012+bo*.01,.1,.99);me.a.spd+=b.spd*.05+bo*.05;me.a.def=cl(me.a.def+b.def*.012,.1,.99);me.a.stm=cl(me.a.stm+b.stm*.015,.1,.99);me.a.ctl=cl(me.a.ctl+bo*.012,.1,.99)}
   if(G.wet)for(let i=0;i<(MD.n>4?26:10);i++)G.pud.push({x:3+R()*(PW-6),y:2+R()*(PH-4),rx:.8+R()*(MD.n>4?2.4:1.4),ry:.5+R()*1});
@@ -927,7 +958,7 @@ function makeSub(p,r){if(!G.subs)G.subs=[0,0];if(G.subs[p.t]>=5||p.off||p.me)ret
   addReplay(`${Math.min(90,Math.floor(G.t/G.len*90))}' Substitution · ${TEAM[p.t].short}: ${r.n} on for ${out}`,30,false,.7);(G.subLog=G.subLog||[]).push({t:p.t,on:r.n,off:out});return true}
 function stepSubs(){if(G.hl||MD.n<5)return;G.nsub=G.nsub||[G.len*(.55+R()*.1),G.len*(.55+R()*.1)];
   for(const t of[0,1]){if(G.t<G.nsub[t])continue;G.nsub[t]=G.t+G.len*(.07+R()*.06);
-    const human=t==0&&!G.ref&&!G.spect&&!(ACT&&ACT.type=='plr');if(human)continue;if((G.subs||[0,0])[t]>=(t==1?4:3))continue;
+    const human=t==0&&(G.mgrW||!G.ref&&!G.spect&&!(ACT&&ACT.type=='plr'));if(human)continue;if((G.subs||[0,0])[t]>=(t==1?4:3))continue;
     const tired=G.p.filter(q=>q.t==t&&!q.off&&!q.me&&q.role!='GK'&&!(G.subUsed&&G.subUsed.has(q.n))).sort((a,b)=>a.en-b.en)[0];if(!tired||tired.en>.985)continue;
     const bench=benchOf(t);const r=bench.find(q=>q.g==tired.role)||bench[0];if(r)makeSub(tired,r)}}
 function injLen(k){const r=R()*(k||1);return r<.5?1+(R()*3|0):r<.78?4+(R()*5|0):r<.92?9+(R()*12|0):r<.98?21+(R()*25|0):46+(R()*35|0)}
@@ -1299,7 +1330,7 @@ function rules(){
 }
 const CELS={slide:'knee slide',plane:'aeroplane',flip:'somersault',leap:'jump for joy',pump:'fist pump',siu:'"Siuuu!" jump',sky:'pointing to the sky',samba:'samba dance and heart hands',cross:'arms folded',flute:'playing the flute',surf:'surfing the wave',jude:'arms out to the fans',kane:'fist aloft',ear:'hand to the ear',shh:'shushing the crowd',dive:'full-length dive on the turf',vini:'corner-flag dance',fist:'fist raised high',zen:'meditating on the grass',robot:'the robot',baby:'rocking the baby',phone:'phone call',salute:'the salute',bow:'taking a bow',shirt:'shirt off!'};
 const CEL_LAST={};
-function pickCel(p){if(p.me&&ACT&&ACT.player&&ACT.player.look&&ACT.player.look.cel&&CELS[ACT.player.look.cel])return ACT.player.look.cel;if((p.me||(p.t==0&&!ACT&&!G.ref))&&S.mycel&&CELS[S.mycel])return S.mycel;
+function pickCel(p){if(p.look&&p.look.cel&&CELS[p.look.cel]&&!ACT)return p.look.cel;if(p.me&&ACT&&ACT.player&&ACT.player.look&&ACT.player.look.cel&&CELS[ACT.player.look.cel])return ACT.player.look.cel;if((p.me||(p.t==0&&!ACT&&!G.ref))&&S.mycel&&CELS[S.mycel])return S.mycel;
   const last=CEL_LAST[p.n],sigs=/Ronaldo/.test(p.n)&&!/Ronaldinho/.test(p.n)?['siu']:/Messi/.test(p.n)?['sky']:/Neymar/.test(p.n)?['samba']:/Mbapp/.test(p.n)?['cross','flute']:/Cunha/.test(p.n)?['surf']:/Bellingham/.test(p.n)?['jude','jude','ear']:/(^|\s)Kane$/.test(p.n)?['kane']:/Vin[ií]cius/.test(p.n)?['vini','vini','fist']:/Haaland/.test(p.n)?['zen']:[];
   const sg=sigs.filter(x=>x!==last);let k;if(sigs.length&&R()<.5)k=sigs[0];else if(sg.length&&R()<.6)k=pick(sg);else{const ks=Object.keys(CELS).filter(x=>x!==last&&x!=='shirt');k=pick(ks)}
   CEL_LAST[p.n]=k;return k}
@@ -1585,7 +1616,7 @@ function say(text,o){
   if(!S.vo||(scr!='play'&&scr!='hl'))return;
   const pr=o.prio||0,now=performance.now();
   if(pr<1)return;
-  if(G.spect&&pr<3)return; // fast-forwarding: the voice would fall behind the picture
+  if(G.spect&&!(G.mgrW&&(G.wsp||1)==1)&&pr<3)return; // fast-forwarding: the voice would fall behind the picture
   // a bigger moment cuts off a smaller line that is still being spoken, so the voice stays with the action
   if(pr<3&&VO.busy&&pr>=2&&pr>(VO.pr||0))stopVoice();
   else if(pr<3&&(VO.busy||now-VO.last<(pr==2?1200:3000)))return;
@@ -1862,7 +1893,7 @@ function drawBanners(){const c=ctx;
 }
 /* ---------- HUD ---------- */
 let hudK='';
-function hud(){
+function hud(){if(G){const w=!!(G.mgrW&&scr=='play');if($('subQ').hidden==w){$('subQ').hidden=!w;$('spdB').hidden=!w}if(w)$('spdB').textContent=(G.wsp||1)+'×'}
   if(!G)return;const cp=G.p[G.ctrl];
   const fd=ACT&&ACT.feed&&ACT.feed.length&&scr=='play'?ACT.feed[Math.floor(performance.now()/7000)%Math.min(8,ACT.feed.length)]:null;
   const mins=(HL&&HL.kind=='syn'&&HL.clips[HL.i]?HL.clips[HL.i].min:Math.min(90,Math.floor(G.t/G.len*90)))+"'",tick=G.mt>0?G.msg:fd?'Latest · '+fd.t:'',k=[G.sc[0],G.sc[1],mins,cp.n,tick,TEAM[0].ci,TEAM[1].ci,G.ref,G.refSt.dec,G.spect,G.hcs?G.hcs.map(h=>h[0]+''+h[3]).join():'',G.pvn?G.pvn.join():''].join('|');
@@ -1870,13 +1901,16 @@ function hud(){
   if(k==hudK)return;hudK=k;
   $('s0').textContent=G.sc[0];$('s1').textContent=G.sc[1];$('clk').textContent=mins;
   if(G.ref){$('whoL').textContent='Referee';$('who').textContent=`${G.refSt.ok}/${G.refSt.dec} correct calls`}
-  else if(G.hcs&&G.hcs.length){$('whoL').textContent=G.gst?`You are ${MP&&MP.name||'P2'}`:G.mpk=='online'?`You are ${MP&&MP.name||'P1'}`:'Players';$('who').textContent=G.hcs.filter(h=>G.p[h[0]]).map(h=>`${h[4]||h[2]}: ${G.p[h[0]].n}`).join(' · ')}
+  else if(G.hcs&&G.hcs.length){$('whoL').textContent=G.watch?'Watching':G.gst?`You are ${MP&&MP.name||'P2'}`:G.mpk=='online'?`You are ${MP&&MP.name||'P1'}`:'Players';$('who').textContent=G.hcs.filter(h=>G.p[h[0]]).map(h=>`${h[4]||h[2]}: ${G.p[h[0]].n}`).join(' · ')}
+  else if(G.mgrW){$('whoL').textContent='Manager';$('who').textContent=`watching from the dugout · ${G.wsp||1}× speed · S subs · F speed · ${5-(G.subs||[0,0])[0]} subs left`}
   else if(G.spect){$('whoL').textContent='Watching';$('who').textContent='you are off the pitch, fast-forwarding'}
   else{$('whoL').textContent=G.me>=0?'You are':'Controlling';$('who').textContent=`#${cp.no} ${cp.n} (${cp.o})`}$('tick').textContent=tick;
   for(const t of[0,1]){$('n'+t).textContent=G.pvn&&G.pvn[t]?`${TEAM[t].short} · ${G.pvn[t]}`:TEAM[t].short;$('c'+t).style.background=TEAM[t].col;$('c'+t).style.borderColor=TEAM[t].dk}
 }
-const OVS=['cust','mp','press','subs','menu','quick','newMgr','newPlr','newRef','newWorld','newTour','tour','hub','squad','pause','end','cer','wpanel'];
-function show(id){for(const o of OVS)$(o).hidden=o!==id}
+const OVS=['cpEd','cust','mp','press','subs','menu','quick','newMgr','newPlr','newRef','newWorld','newTour','tour','hub','squad','pause','end','cer','wpanel'];
+function show(id){for(const o of OVS)$(o).hidden=o!==id;
+  // match settings appear only where a match is set up: quick match and the career hub
+  const mo=$('matchOpts');if(mo){const slot=id=='quick'?$('qOptsSlot'):id=='hub'&&ACT?$('hOptsSlot'):$('optsPark');if(mo.parentNode!==slot)slot.appendChild(mo)}}
 function matchRating(p,won,draw,conceded){
   const s=p.st;if(G&&G.inj.some(x=>x.me))won=draw=false;let r=6+s.g*1.2+s.a*.8+Math.min(.8,s.pc*.06)+s.tk*.3+s.on*.2+(won?.5:draw?.1:-.3)-(p.role=='DEF'||p.role=='GK'?Math.max(0,conceded-1)*.3:0)+(s.pa-s.pc>4?-.3:0);
   return Math.round(cl(r,3,10)*10)/10;
@@ -1905,10 +1939,10 @@ function end(){
   show('end');
 }
 function readOpts(){S.mode=+$('mode').value;S.wx=+$('wx').value;S.tod=+$('tod').value;S.mycel=$('mycel').value;S.offs=$('offs').value!='0';S.intro=$('intro').value!='0';S.co=$('co').value!='0';S.var=$('var').value!='0';S.diff=+$('diff').value;S.len=+$('len').value}
-function startQuick(){au();rainOff();readOpts();S.tac=$('tac').value;S.kit=$('kit').value;S.c0=+$('qc0').value;S.c1=+$('qc1').value;ACT=null;newGame();scr='play';show(null);IN.q=[];rainOn();cv.focus({preventScroll:true})}
+function startQuick(){au();rainOff();readOpts();S.tac=$('tac').value;S.kit=$('kit').value;S.c0=+$('qc0').value;S.c1=+$('qc1').value;ACT=null;{const cp=CPL.find(p=>p.id==$('cpPick').value);SQO=cp?{[S.c0]:cpSquad(S.c0,cp,$('cpCtl').value=='1')}:null}newGame();scr='play';show(null);IN.q=[];rainOn();cv.focus({preventScroll:true})}
 function pause(){if(scr!='play')return;scr='pause';rainOff();stopVoice();$('rst').hidden=!!(G.career||G.hx||G.gst);$('subB').hidden=!!(G.hx||G.gst||G.ref||G.me>=0||MD.n<5||G.hl);show('pause')}
 function resume(){au();scr='play';show(null);rainOn();cv.focus({preventScroll:true})}
-function toMenu(){showLineup(false);scr='menu';rainOff();stopVoice();ACT=null;show('menu')}
+function toMenu(){showLineup(false);SQO=null;scr='menu';rainOff();stopVoice();ACT=null;show('menu')}
 
 /* ---------- selects ---------- */
 function fillLeague(sel,v,nat){sel.innerHTML=(nat?LEAGUES.concat(NATG):LEAGUES).map(l=>`<option${l==v?' selected':''}>${esc(l)}</option>`).join('')}
@@ -2225,13 +2259,15 @@ function openHub(tab){
     if(isM&&I.k==null)A.innerHTML=`<button class="go alt" id="hIntlNo" style="margin-top:0">Turn them all down</button>`;
     else A.innerHTML=`<button class="go" id="hIntl">${isR?'Referee at the ':'Play the '}${esc(TOURS[I.k].n)}${isP?' with '+esc(CLUBS[ACT.player.nat][1]):isM?' with '+esc(CLUBS[I.nat][1]):''}</button><button class="go alt" id="hIntlSim" style="margin-top:0">Simulate it</button>`}
   else if(ACT.over)A.innerHTML=`<button class="go" id="hNext">Start ${ACT.year+1}/${String(ACT.year+2).slice(2)} season</button>`;
-  else A.innerHTML=`<button class="go" id="hPlay"${inj&&!ib?' disabled':''}>${isR?'Referee the match':inj&&!eu&&!ib?'Injured':'Play match'}</button><button class="go alt" id="hSim" style="margin-top:0">${isR?'Quick referee':'Simulate'}</button>`;
+  else A.innerHTML=`<button class="go" id="hPlay"${inj&&!ib?' disabled':''}>${isR?'Referee the match':inj&&!eu&&!ib?'Injured':'Play match'}</button>${isM?'<button class="go alt" id="hWatch" style="margin-top:0">Watch match (you make the subs)</button>':''}<button class="go alt" id="hSim" style="margin-top:0">${isR?'Quick referee':'Simulate'}</button>`;
   if($('hCust'))$('hCust').onclick=()=>openCust('edit');
   if($('hNext'))$('hNext').onclick=nextSeason;
   if($('hIntl'))$('hIntl').onclick=startDuty;
   if($('hIntlNo'))$('hIntlNo').onclick=()=>{I.done=1;feed('International','You turn down every national team this summer.');saveCareer();openHub('next')};
   if($('hIntlSim'))$('hIntlSim').onclick=()=>{const T=dutyTourAny();let n=0;while(T.w==null&&n++<20)tRound(T,null);TOUR=null;finishDuty(T)};
-  if($('hPlay'))$('hPlay').onclick=()=>isR?playRefMatch():ib?playIB():eu?playEuroMatch():dcu?playCupMatch():playCareerMatch();
+  const go=()=>isR?playRefMatch():ib?playIB():eu?playEuroMatch():dcu?playCupMatch():playCareerMatch();
+  if($('hPlay'))$('hPlay').onclick=()=>{MGRW=false;go()};
+  if($('hWatch'))$('hWatch').onclick=()=>{MGRW=true;go();MGRW=false;if(G&&G.mgrW){msg('You are watching from the dugout · S or Esc for substitutions · F to change speed');G.mt=6}};
   if($('hSim'))$('hSim').onclick=()=>isR?simRef():ib?simIB():simMine();
 }
 const hubMarket={};
@@ -2799,7 +2835,7 @@ function openNew(type){
   const b=$('cont_'+type);if(b)b.onclick=()=>{ACT=CARS[type];openHub('next')};
   show(type=='mgr'?'newMgr':type=='ref'?'newRef':type=='world'?'newWorld':'newPlr');
 }
-$('mQuick').onclick=()=>{quickUI();show('quick')};
+$('mQuick').onclick=()=>{quickUI();show('quick');cpFill()};$('qc0').addEventListener('change',()=>cpInfo());
 $('mMgr').onclick=()=>{const lg=$('ml').value||LEAGUES[0];fillLeague($('ml'),lg);fillClubs($('mc'),$('ml').value,S.c0);$('ms').textContent=sLabel(+$('mc').value);openNew('mgr')};
 $('mPlr').onclick=()=>{fillLeague($('pl'),$('pl').value||LEAGUES[0]);if(!$('pnat').options.length){const ns=[];for(let i=NCLUBS;i<NX0;i++)ns.push(i);ns.sort((a,b)=>CLUBS[a][1].localeCompare(CLUBS[b][1]));$('pnat').innerHTML=ns.map(i=>`<option value="${i}"${CLUBS[i][1]=='Nigeria'?' selected':''}>${esc(CLUBS[i][1])}</option>`).join('')}openNew('plr')};
 $('ml').onchange=()=>{fillClubs($('mc'),$('ml').value,-1);$('ms').textContent=sLabel(+$('mc').value)};
@@ -2842,6 +2878,7 @@ function openSubs(){if(!G)return;show('subs');const left=5-(G.subs||[0,0])[0];$(
   $('subBody').querySelectorAll('[data-off]').forEach(b=>b.onclick=()=>{const p=G.p[+b.dataset.off];if(p.me)return;subSel=+b.dataset.off;openSubs()});
   $('subBody').querySelectorAll('[data-on]').forEach(b=>b.onclick=()=>{if(subSel<0)return;makeSub(G.p[subSel],bench[+b.dataset.on]);subSel=-1;openSubs()})}
 $('subB').onclick=()=>{subSel=-1;openSubs()};
+$('subQ').onclick=()=>{if(G&&G.mgrW&&scr=='play'){pause();subSel=-1;openSubs()}};$('spdB').onclick=()=>{if(G&&G.mgrW){G.wsp=G.wsp==1?2:G.wsp==2?4:1;msg(`Speed ${G.wsp}×`);G.mt=1.5}};
 $('subDone').onclick=()=>{show('pause')};
 $('camB').onclick=()=>{cycleCam();cv.focus({preventScroll:true})};
 $('landMk').onchange=()=>{S.landMk=$('landMk').value=='1'};
@@ -3068,17 +3105,36 @@ function mpStartLocal(){au();rainOff();readOpts();const coop=$('mpType').value==
 /* online: host runs the match, the guest sends input and draws the host's state */
 async function mpRoom(){if(MP_ROOM!==undefined)return MP_ROOM;try{MP_ROOM=await (window.claude&&window.claude.use?window.claude.use('room'):null)||null}catch(e){MP_ROOM=null}return MP_ROOM}
 function mpStat(t){$('mpStat').textContent=t}
-function mpEmit(top,d){try{MP&&MP.rr&&MP.rr.emit(top,Object.assign({from:MP_ID},d))}catch(e){}}
+/* public lobby: every open copy of the game shares the main room; hosts advertise their room in presence, which vanishes when they leave */
+let LOBBY_ON=false;
+async function lobbyInit(){const room=await mpRoom();if(!room){$('mpRooms').textContent='Online rooms are not available in this view. Open the game on claude.ai while signed in.';return}
+  if(!LOBBY_ON){LOBBY_ON=true;try{room.onPeers(()=>lobbyDraw(),()=>{$('mpRooms').textContent='Lost the connection to the lobby.'})}catch(e){}}
+  lobbyMe();lobbyDraw()}
+function lobbyMe(){const room=MP_ROOM;if(!room)return;const M=MP&&MP.kind=='online'?MP:null;
+  const lob=M&&M.role=='host'&&M.pub?{c:M.code,n:M.rname,h:M.name,m:M.coop!=null?(M.coop?'coop':'vs'):($('mpType').value=='coop'?'coop':'vs'),t:`${CLUBS[+$('mc0').value][2]} v ${CLUBS[+$('mc1').value][2]}`,p:M.peer?2:1,w:M.specs?M.specs.size:0,sp:M.spec?1:0,st:G&&G.hx&&scr=='play'?'playing':'open',v:1}:null;
+  const pr={lobby:lob,on:{n:String(UNAME||'Player'),s:M?(M.role=='host'?'hosting':'in a room'):scr=='play'?'playing':'menu'}},key=JSON.stringify(pr);if(key===lobbyMe.last)return;lobbyMe.last=key;
+  try{const r=room.presence(pr);if(r&&r.catch)r.catch(()=>{lobbyMe.last=null})}catch(e){}}
+function lobbyDraw(){const room=MP_ROOM,box=$('mpRooms');if(!room||!box)return;let ps=[];try{ps=room.peers()}catch(e){}
+  const on=ps.filter(p=>p.presence&&p.presence.on).length;$('mpOnline').textContent=on?`· ${on} player${on>1?'s':''} online`:'';
+  const rooms=[];for(const p of ps){const L=p.presence&&p.presence.lobby;if(!L||p.sameTab||typeof L!='object'||!/^[A-Z0-9]{4,6}$/.test(String(L.c)))continue;rooms.push({...L,me:p.isMe,peer:p.peer})}
+  rooms.sort((a,b)=>(a.st=='open'?0:1)-(b.st=='open'?0:1)||(a.p||0)-(b.p||0));
+  if(!rooms.length){box.innerHTML='No open rooms right now. Create one and it appears here for everyone with the game open.';return}
+  box.innerHTML=rooms.map(r=>{const full=(+r.p||1)>=2,can=!full&&r.st=='open',watch=!can&&+r.sp,mine=MP&&MP.code==r.c;
+    return`<div class="rmrow"><div><b>${esc(String(r.n||'Room').slice(0,24))}</b><span>Host ${esc(String(r.h||'Player').slice(0,16))} · ${r.m=='coop'?'Co-op vs AI':'Versus'} · ${esc(String(r.t||'').slice(0,12))} · ${full?'2/2 players':'1/2 players'}${+r.w?` · ${+r.w} watching`:''}${r.st=='playing'?' · match in progress':''}</span></div>${mine?'<span>Your room</span>':can?`<button class="go" data-rjoin="${esc(r.c)}">Join</button>`:watch?`<button class="go alt" data-rwatch="${esc(r.c)}">Watch</button>`:'<span>Full</span>'}</div>`}).join('');
+  box.querySelectorAll('[data-rjoin]').forEach(b=>b.onclick=()=>mpOpen(b.dataset.rjoin,'guest'));
+  box.querySelectorAll('[data-rwatch]').forEach(b=>b.onclick=()=>mpOpen(b.dataset.rwatch,'guest',true))}
+function mpEmit(top,d){try{const r=MP&&MP.rr&&MP.rr.emit(top,Object.assign({from:MP_ID},d));if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 function mpCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++)s+=A[Math.random()*A.length|0];return s}
-async function mpOpen(code,role){mpLeave(true);mpStat('Connecting…');const room=await mpRoom();if(!room){mpStat('Online play is not available in this view. Open the game on claude.ai while signed in, and make sure your friend has Editor or Contributor access to it.');return}
-  let rr;try{rr=room.join?await room.join('floodlight-'+code):room}catch(e){mpStat('Could not join that room.');return}
-  MP={kind:'online',role,code,rr,peer:null,name:unameClean($('mpName').value)||UNAME||'Player',me:role=='host'?'P1':'P2'};const M=MP;
+async function mpOpen(code,role,spec){mpLeave(true);mpStat('Connecting…');const room=await mpRoom();if(!room){mpStat('Online play is not available in this view. Open the game on claude.ai while signed in, and make sure your friend has Editor or Contributor access to it.');return}
+  let rr;try{rr=room.join?await room.join('floodlight-'+code.toLowerCase()):room}catch(e){mpStat('Could not join that room.');return}
+  MP={kind:'online',role,code,rr,peer:null,name:unameClean($('mpName').value)||UNAME||'Player',me:role=='host'?'P1':'P2',watch:!!spec,specs:new Map(),pub:role=='host'&&$('mpPub').value=='1',spec:$('mpSpec').value=='1',rname:(unameClean($('mpRName').value)||`${unameClean($('mpName').value)||UNAME||'Player'}'s room`).slice(0,24)};const M=MP;
   netStart(M);
-  rr.on('mp',d=>{if(MP!==M||!d||d.from==MP_ID)return;if(d.k=='ping'){if(!d.to||d.to==MP_ID)mpEmit('mp',{k:'pong',id:d.id,to:d.from});return}if(d.k=='pong'){if(d.to==MP_ID)netPong(d);return}mpMsg(d)});
-  rr.on('st',d=>{if(MP!==M||!d||d.from==MP_ID||M.role!='guest')return;mpSnap(d)});
-  rr.on('in',d=>{if(MP!==M||!d||d.from==MP_ID||M.role!='host'||!M.peer||d.from!=M.peer.id)return;mpIn(d)});
-  if(role=='host'){mpStat(`Room ${code} is open. Your friend opens Floodlight FC, picks Multiplayer and joins with code ${code}.`);$('mpCodeOut').textContent=code}
-  else{mpStat(`Looking for room ${code}…`);M.hello=setInterval(()=>{if(MP!==M){clearInterval(M.hello);return}if(!M.peer)mpEmit('mp',{k:'hello',name:M.name});else clearInterval(M.hello)},1000);mpEmit('mp',{k:'hello',name:M.name})}
+  const dat=f=>m=>{const d=m&&typeof m=='object'&&'data' in m&&'topic' in m?m.data:m;if(d&&typeof d=='object')f(d)};
+  rr.on('mp',dat(d=>{if(MP!==M||!d||d.from==MP_ID)return;if(d.k=='ping'){if(!d.to||d.to==MP_ID)mpEmit('mp',{k:'pong',id:d.id,to:d.from});return}if(d.k=='pong'){if(d.to==MP_ID)netPong(d);return}mpMsg(d)}));
+  rr.on('st',dat(d=>{if(MP!==M||!d||d.from==MP_ID||M.role!='guest')return;mpSnap(d)}));
+  rr.on('in',dat(d=>{if(MP!==M||!d||d.from==MP_ID||M.role!='host'||!M.peer||d.from!=M.peer.id)return;mpIn(d)}));
+  if(role=='host'){mpStat(M.pub?`“${M.rname}” is open and listed under Open rooms. Anyone with the game open can join, or share code ${code}.`:`Private room ${code} is open. Your friend picks Online PvP & multiplayer and joins with code ${code}.`);$('mpCodeOut').textContent=code}
+  else{mpStat(`Looking for room ${code}…`);M.hello=setInterval(()=>{if(MP!==M){clearInterval(M.hello);return}if(!M.peer)mpEmit('mp',{k:'hello',name:M.name,watch:M.watch?1:0});else clearInterval(M.hello)},1000);mpEmit('mp',{k:'hello',name:M.name,watch:M.watch?1:0})}
   mpUI()}
 /* network quality: ping the other player every second through the room; measure round trip, jitter and lost pings */
 function netNew(){return{rtt:0,jit:0,sent:{},n:0,ok:0,lost:0,last:performance.now(),hist:[],q:'…',iv:null}}
@@ -3098,35 +3154,39 @@ function netBadge(){const N=MP&&MP.kind=='online'&&MP.net;if(!N||!MP.peer)return
   c.save();c.fillStyle='rgba(0,0,0,.55)';c.fillRect(x,y,q=='Weak'||q=='Bad'||q=='Lost'?232:118,30);for(let i=0;i<4;i++){c.fillStyle=i<bars?NETC[q]:'rgba(255,255,255,.2)';c.fillRect(x+8+i*7,y+22-(i+1)*4.5,5,(i+1)*4.5)}
   c.fillStyle='#fff';c.font='700 12px Barlow,sans-serif';c.textAlign='left';c.fillText(q=='Lost'?'No signal':`${Math.round(N.rtt)} ms`,x+40,y+19);
   if(q=='Weak'||q=='Bad'||q=='Lost'){c.fillStyle=NETC[q];c.fillText(q=='Lost'?'⚠ connection lost':'⚠ weak network: lag likely',x+92,y+19)}c.restore()}
-function mpLeave(quiet){if(MP&&MP.kind=='online'){mpEmit('mp',{k:'bye'});clearInterval(MP.hello);if(MP.net)clearInterval(MP.net.iv);try{MP.rr&&MP.rr.leave&&MP.rr.leave()}catch(e){}}MP=null;if(!quiet){mpStat('');$('mpCodeOut').textContent=''}mpUI()}
+function mpLeave(quiet){if(MP&&MP.kind=='online'){mpEmit('mp',{k:'bye'});clearInterval(MP.hello);if(MP.net)clearInterval(MP.net.iv);try{const r=MP.rr&&MP.rr.leave&&MP.rr.leave();if(r&&r.catch)r.catch(()=>{})}catch(e){}}MP=null;if(!quiet){mpStat('');$('mpCodeOut').textContent=''}mpUI()}
 function mpCfg(){const coop=$('mpType').value=='coop';readOpts();return{c0:+$('mc0').value,c1:+$('mc1').value,coop,mode:S.mode,len:S.len,wx:S.wx,mid:Math.random().toString(36).slice(2,8)}}
 function mpMsg(d){const M=MP;
   if(M.role=='host'){
-    if(d.k=='hello'){if(M.peer&&M.peer.id!=d.from){mpEmit('mp',{k:'full',to:d.from});return}M.peer={id:d.from,name:String(d.name||'Friend').slice(0,16)};mpEmit('mp',{k:'welcome',to:d.from,name:M.name});mpStat(`${M.peer.name} joined room ${M.code}. Pick the teams and press Start online match.`);mpUI()}
+    if(d.k=='hello'&&(d.watch||M.peer&&M.peer.id!=d.from)){if(!M.spec){mpEmit('mp',{k:'full',to:d.from,nospec:1});return}const nm=String(d.name||'Fan').slice(0,16);const isNew=!M.specs.has(d.from);M.specs.set(d.from,nm);mpEmit('mp',{k:'welcome',to:d.from,name:M.name,spec:1});
+      if(M.live&&G&&G.hx)mpEmit('mp',{k:'start',to:d.from,cfg:M.live.cfg,names:M.live.names,spec:1});if(isNew){mpUI();if(scr=='play'&&G){msg(`${nm} is watching`);G.mt=2.5}}return}
+    if(d.k=='hello'){M.peer={id:d.from,name:String(d.name||'Friend').slice(0,16)};mpEmit('mp',{k:'welcome',to:d.from,name:M.name});mpStat(`${M.peer.name} joined room ${M.code}. Pick the teams and press Start online match.`);mpUI()}
+    if(d.k=='bye'&&M.specs.has(d.from)){M.specs.delete(d.from);mpUI()}
     if(d.k=='bye'&&M.peer&&d.from==M.peer.id){M.peer=null;mpStat(`Your friend left room ${M.code}.`);mpUI();if(G&&G.hx){const h=G.hx.find(h=>h.src=='net');if(h)h.lastIn=0}}
     return}
   if(d.to&&d.to!=MP_ID)return;
-  if(d.k=='full'){mpStat('That room already has two players.');return}
-  if(d.k=='welcome'){M.peer={id:d.from,name:String(d.name||'Host').slice(0,16)};mpStat(`Connected to ${M.peer.name}. Waiting for them to start the match…`);mpUI()}
+  if(d.k=='full'){mpStat(d.nospec?'That room already has two players and does not allow spectators.':'That room already has two players.');return}
+  if(d.k=='welcome'){M.peer={id:d.from,name:String(d.name||'Host').slice(0,16)};if(d.spec)M.watch=true;mpStat(M.watch?`You are watching ${M.peer.name}'s room. The match will appear when it starts.`:`Connected to ${M.peer.name}. Waiting for them to start the match…`);mpUI()}
   if(d.k=='start'&&d.cfg&&d.cfg.mid!=M.mid){M.peer=M.peer||{id:d.from,name:'Host'};M.mid=d.cfg.mid;M.coop=d.cfg.coop;mpGuestStart(d.cfg,d.names)}
   if(d.k=='end'&&G&&G.gst&&scr!='end'){G.sc=d.sc;G.st=d.st;(d.g||[]).forEach(([i,n])=>{if(G.p[i])G.p[i].st.g=n});G.gst=2;end()}
   if(d.k=='bye'&&M.peer&&d.from==M.peer.id){mpStat('The host left the room.');M.peer=null;if(G&&G.gst&&scr=='play'){msg('The host left the match');G.mt=6}}
 }
 function mpHostStart(){const M=MP;if(!M||M.role!='host'||!M.peer)return;{const q=netQ(M.net);if((q=='Weak'||q=='Bad'||q=='Lost'||q=='Checking')&&!M.force){M.force=1;mpStat(q=='Checking'?'Still checking the connection. Press Start again to begin anyway.':`The connection to ${M.peer.name} is ${q.toLowerCase()} (${Math.round(M.net.rtt)} ms). Online matches need a good network or they will lag. Press Start again to play anyway.`);netUI();return}}au();rainOff();const cfg=mpCfg();M.coop=cfg.coop;
   mpSetup({c0:cfg.c0,c1:cfg.c1,coop:cfg.coop,ctl:['kb','net'],online:1,mode:cfg.mode,len:cfg.len,wx:cfg.wx,names:[M.name,M.peer.name]});cfg.night=G.night;cfg.koT=G.koT;cfg.pn=[M.name,M.peer.name];
-  const names=G.p.map(p=>[p.n,p.no,p.o]);for(let k=0;k<4;k++)setTimeout(()=>{if(MP===M)mpEmit('mp',{k:'start',to:M.peer&&M.peer.id,cfg,names})},k*400);
-  M.sT=0;scr='play';show(null);IN.q=[];rainOn();cv.focus({preventScroll:true});msg(`Online · you are ${M.name} (P1, yellow)${cfg.coop?' · co-op with '+M.peer.name:' · vs '+M.peer.name}`);G.mt=4}
+  const names=G.p.map(p=>[p.n,p.no,p.o]);M.live={cfg,names};for(let k=0;k<4;k++)setTimeout(()=>{if(MP!==M)return;mpEmit('mp',{k:'start',to:M.peer&&M.peer.id,cfg,names});for(const id of M.specs.keys())mpEmit('mp',{k:'start',to:id,cfg,names,spec:1})},k*400);
+  M.sT=0;scr='play';show(null);IN.q=[];rainOn();cv.focus({preventScroll:true});setTimeout(lobbyMe,50);msg(`Online · you are ${M.name} (P1, yellow)${cfg.coop?' · co-op with '+M.peer.name:' · vs '+M.peer.name}`);G.mt=4}
 function mpGuestStart(cfg,names){au();rainOff();S.c0=cfg.c0;S.c1=cfg.c1;S.mode=cfg.mode;S.len=cfg.len;S.wx=cfg.wx;ACT=null;
   newGame({c0:cfg.c0,c1:cfg.c1,mp:1,mpo:1,pvp:!cfg.coop});G.night=cfg.night;G.koT=cfg.koT;buildCrowd();G.pvn=!cfg.coop&&cfg.pn?cfg.pn.map(v=>String(v).slice(0,16)):null;
   if(names)names.forEach((v,i)=>{const p=G.p[i];if(p&&v){p.n=String(v[0]).slice(0,24);p.no=v[1];p.o=v[2]}});
-  G.gst=1;G.hx=null;G.hcs=[];G.snapAt=performance.now();MP.inT=0;scr='play';show(null);IN.q=[];rainOn();cv.focus({preventScroll:true});
+  G.gst=1;G.hx=null;G.hcs=[];G.snapAt=performance.now();MP.inT=0;G.watch=!!MP.watch;scr='play';show(null);IN.q=[];rainOn();cv.focus({preventScroll:true});
+  if(MP.watch){msg(`Watching ${G.pvn?G.pvn.join(' vs '):(MP.peer?MP.peer.name+"'s match":'the match')}`);G.mt=4;return}
   msg(`Online · you are ${MP.name} (P2, blue)${cfg.coop?' · teaming up with '+(MP.peer?MP.peer.name:'the host'):' · vs '+(MP.peer?MP.peer.name:'the host')}`);G.mt=4}
 const GSC=['pos','dive','down','hold'];
 function mpHostTick(dt){const M=MP;if(!M||M.kind!='online'||M.role!='host'||!G||!G.hx||!M.peer)return;M.sT=(M.sT||0)+dt;{const q=netQ(M.net);if(M.sT<(q=='Excellent'?1/20:q=='Good'?1/15:1/10))return}M.sT=0;
   const r2=v=>Math.round(v*100)/100;
   mpEmit('st',{t:r2(G.t),sc:G.sc,ph:G.ph,own:G.own,pass:G.pass,msg:G.mt>0?G.msg:'',com:G.com||'',b:[r2(G.b.x),r2(G.b.y),r2(G.b.z),r2(G.b.rot)],
     p:G.p.map(p=>[r2(p.x),r2(p.y),r2(p.f),Math.round(p.ph*10)/10,Math.max(0,GSC.indexOf(p.gs)),r2(p.dv||1),(p.off?1:0)|(p.sl?2:0)|(p.yc?4:0)|(p.hideL?8:0)]),hc:G.hcs,len:G.len})}
-function mpEndHost(){const M=MP;if(!M||M.kind!='online'||M.role!='host'||!G||!G.hx)return;const g=G.p.filter(p=>p.st.g).map(p=>[p.i,p.st.g]);for(let k=0;k<3;k++)setTimeout(()=>mpEmit('mp',{k:'end',sc:G.sc,st:G.st,g}),k*300)}
+function mpEndHost(){const M=MP;if(!M||M.kind!='online'||M.role!='host'||!G||!G.hx)return;M.live=null;setTimeout(lobbyMe,50);const g=G.p.filter(p=>p.st.g).map(p=>[p.i,p.st.g]);for(let k=0;k<3;k++)setTimeout(()=>mpEmit('mp',{k:'end',sc:G.sc,st:G.st,g}),k*300)}
 function mpSnap(s){if(!G||!G.gst||G.gst==2)return;const now=performance.now(),gap=Math.max(.03,(now-G.snapAt)/1000);G.snapAt=now;
   const was=G.sc.join('-');G.t=s.t;G.len=s.len||G.len;G.sc=s.sc;G.ph=s.ph=='replay'||s.ph=='goal'||s.ph=='var'||s.ph=='half'||s.ph=='restart'||s.ph=='play'?s.ph:'play';G.own=s.own;G.pass=s.pass;
   if(was!=G.sc.join('-')){G.cheer=3;whistle(.6);crowdEvt('roar')}
@@ -3139,17 +3199,17 @@ function mpGuestTick(dt){if(!G||!G.gst)return;const nq=netQ(MP&&MP.net),k=1-Math
   if(G.tb){const b=G.b,kb=1-Math.exp(-dt*22);if(hy(G.tb[0]-b.x,G.tb[1]-b.y)>8){b.x=G.tb[0];b.y=G.tb[1]}else{b.x+=(G.tb[0]-b.x)*kb;b.y+=(G.tb[1]-b.y)*kb}b.z+=(G.tb[2]-b.z)*kb;b.rot=G.tb[3]}
   if(G.mt>0)G.mt-=dt;if(G.cheer>0)G.cheer-=dt;fxStep(dt);
   if(G.gst==1&&performance.now()-G.snapAt>2500){G.msg='Waiting for the host…';G.mt=.5}
-  MP.inT=(MP.inT||0)+dt;if(scr!='play'){IN.q.length=0;return}
+  MP.inT=(MP.inT||0)+dt;if(scr!='play'||G.watch){IN.q.length=0;return}
   while(IN.q.length){const a=IN.q.shift();mpEmit('in',{a,pow:IN.pow})}
   if(MP.inT>=1/20){MP.inT=0;const[x,y]=worldIn();mpEmit('in',{x:Math.round(x*100)/100,y:Math.round(y*100)/100,r:!!(K.ShiftLeft||K.ShiftRight)})}}
 function mpIn(d){const h=G&&G.hx&&G.hx.find(h=>h.src=='net');if(!h)return;h.lastIn=performance.now();
   if(d.a){if(['pass','thru','lob','curl','skill','switch','shoot','slide'].includes(d.a))h.q.push({a:d.a,pow:cl(+d.pow||.5,.2,1)});return}
   h.x=cl(+d.x||0,-1,1);h.y=cl(+d.y||0,-1,1);h.run=!!d.r}
-function mpUI(){try{netUI()}catch(e){}const M=MP&&MP.kind=='online'?MP:null;$('mpHost').hidden=!!M;$('mpJoinRow').hidden=!!M;$('mpGo').hidden=!(M&&M.role=='host'&&M.peer);$('mpLeave').hidden=!M;
+function mpUI(){try{netUI()}catch(e){}const M=MP&&MP.kind=='online'?MP:null;$('mpMake').hidden=!!M;$('mpWho').textContent=M?`In the room: ${M.role=='host'?M.name+' (host)':M.peer?M.peer.name+' (host)':''}${M.role=='host'&&M.peer?', '+M.peer.name:M.role=='guest'&&!M.watch?', '+M.name+' (you)':''}${M.specs&&M.specs.size?` · watching: ${[...M.specs.values()].join(', ')}`:''}${M.watch?` · you are watching`:''}`:'';try{lobbyMe();lobbyDraw()}catch(e){}$('mpHost').hidden=!!M;$('mpJoinRow').hidden=!!M;$('mpGo').hidden=!(M&&M.role=='host'&&M.peer);$('mpLeave').hidden=!M;
   $('mpPads').textContent=(()=>{const n=padList().length;return n?`${n} gamepad${n>1?'s':''} connected · ${mpLocalCtl().map((s,k)=>`P${k+1}: ${s=='k1'?'WASD':s=='k2'?'arrows':s=='kb'?'keyboard':'gamepad '+(+s.slice(3)+1)}`).join(', ')}`:'No gamepads found (press a button on one to wake it). P1 uses WASD, P2 uses the arrows.'})();
   const coop=$('mpType').value=='coop';$('mpT1').textContent=coop?'Opponent (AI)':'Team 2 (P2)';$('mpT0').textContent=coop?'Your team (P1 + P2)':'Team 1 (P1)';
   const g=M&&M.role=='guest';for(const id of['ml0','mc0','ml1','mc1','mpType'])$(id).disabled=g}
-function mpOpenUI(){$('mpName').value=UNAME||'Player';$('mpN1').value=UNAME||'Player 1';$('mpN2').value=lsGet('p2name')||'Player 2';for(const t of[0,1]){const ci=t?S.c1:S.c0,lg=CLUBS[ci][0];fillLeague($('ml'+t),lg,1);fillClubs($('mc'+t),lg,ci);$('ms'+t).textContent=sLabel(+$('mc'+t).value)}mpUI();show('mp')}
+function mpOpenUI(){lobbyInit();if(!$('mpRName').value)$('mpRName').placeholder=`${UNAME||'Player'}'s room`;$('mpName').value=UNAME||'Player';$('mpN1').value=UNAME||'Player 1';$('mpN2').value=lsGet('p2name')||'Player 2';for(const t of[0,1]){const ci=t?S.c1:S.c0,lg=CLUBS[ci][0];fillLeague($('ml'+t),lg,1);fillClubs($('mc'+t),lg,ci);$('ms'+t).textContent=sLabel(+$('mc'+t).value)}mpUI();show('mp')}
 for(const t of[0,1]){$('ml'+t).onchange=()=>{fillClubs($('mc'+t),$('ml'+t).value,-1);$('ms'+t).textContent=sLabel(+$('mc'+t).value)};$('mc'+t).onchange=()=>{$('ms'+t).textContent=sLabel(+$('mc'+t).value)}}
 $('mMP').onclick=mpOpenUI;$('mpType').onchange=mpUI;$('mpLocal').onclick=()=>{if(MP&&MP.kind=='online')mpLeave();mpStartLocal()};
 $('mpHost').onclick=()=>mpOpen(mpCode(),'host');
@@ -3160,6 +3220,7 @@ addEventListener('gamepadconnected',()=>{if(!$('mp').hidden)mpUI()});addEventLis
 /* ---------- input ---------- */
 const GAMEKEYS=['KeyF','KeyG','KeyR','KeyT','KeyY','KeyQ','KeyE','KeyM','Comma','Period','Slash','Semicolon','Quote','Numpad0','Numpad1','Numpad2','Numpad3','Numpad4','Numpad5','Numpad6','Numpad7','KeyV','KeyH','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyW','KeyA','KeyS','KeyD','KeyJ','KeyK','KeyL','KeyI','KeyO','KeyU','ShiftLeft','ShiftRight'];
 function keyPress(c){
+  if(G&&G.mgrW&&scr=='play'&&G.ph!='intro'){if(c=='KeyF'){G.wsp=G.wsp==1?2:G.wsp==2?4:1;msg(`Speed ${G.wsp}×`);G.mt=1.5;return}if(c=='KeyS'||c=='KeyB'){pause();subSel=-1;openSubs();return}}
   if(G&&G.ph=='intro'&&(scr=='play'||scr=='hl')&&c!='Escape'&&c!='KeyP'){introEnd();return}
   if(G&&G.ph=='lift'&&scr=='hl'){liftEnd();return}
   if(scr=='world'){if(c=='KeyJ'||c=='Enter'||c=='KeyE'||c=='Space')worldInteract();return}
@@ -3231,9 +3292,47 @@ function custDraw(){const lk=CU.lk,ci=CU.mode=='edit'&&ACT?ACT.club:null,col=ci!
 $('cuHt').oninput=()=>{CU.lk.ht=+$('cuHt').value;custDraw()};
 $('cuNo').oninput=()=>{const v=Math.round(+$('cuNo').value);if(v>=1&&v<=99){CU.lk.no=v;custDraw()}};
 $('cuCel').onchange=()=>{CU.lk.cel=$('cuCel').value};
-$('cuBack').onclick=()=>show(CU&&CU.mode=='edit'?'hub':'newPlr');
+$('cuBack').onclick=()=>show(CU&&CU.mode=='cp'?'cpEd':CU&&CU.mode=='edit'?'hub':'newPlr');
 $('cuGo').onclick=()=>{const lk=Object.assign({},CU.lk);lk.no=cl(Math.round(+$('cuNo').value||lk.no),1,99);lk.cel=$('cuCel').value;
+  if(CU.mode=='cp'){CPD.look=lk;CPD.no=lk.no;$('cpNo').value=lk.no;show('cpEd');cpHead();return}
   if(CU.mode=='new'){newCareer('plr',lk)}else{ACT.player.look=lk;feed('Club',`${ACT.player.name} shows off a new look and will wear number ${lk.no}.`);saveCareer();openHub('profile')}};
+/* ---------- created players (quick match) ---------- */
+const CPST={pac:'Pace',sho:'Shooting',pas:'Passing',dri:'Dribbling',def:'Defending',phy:'Physical',gk:'Goalkeeping'};
+const CPW={FWD:{pac:.25,sho:.35,dri:.2,pas:.1,phy:.1},WNG:{pac:.3,dri:.3,sho:.15,pas:.2,phy:.05},MID:{pas:.35,dri:.25,sho:.1,def:.15,phy:.15},DEF:{def:.45,phy:.25,pac:.15,pas:.15},GK:{gk:1}};
+const CPSLOT={GK:0,DEF:3,MID:6,WNG:8,FWD:9};
+let CPL=(()=>{try{return JSON.parse(lsGet('cplayers')||'[]').filter(p=>p&&p.name)}catch(e){return[]}})();
+function cpSaveAll(){lsSet('cplayers',JSON.stringify(CPL))}
+function cpOvr(p){const w=CPW[p.pos]||CPW.MID;let a=0,t=0;for(const k in w){a+=w[k]*(+p.st[k]||60);t+=w[k]}return Math.round(a/t)}
+function cpByName(n){return CPL.find(p=>p.name==n)}
+// ratings → match attributes: each attribute comes from the matching rating
+function cpAttr(a,role,p){if(!p||!p.st)return;const m=k=>mkAttr(role,cl(+p.st[k]||60,30,99),p.name);
+  if(role=='GK'){const g=m('gk');a.ref=g.ref;return}const P=m('pac'),Sh=m('sho'),Pa=m('pas'),D=m('dri'),Df=m('def'),Ph=m('phy');
+  a.spd=P.spd;a.acc=P.acc;a.fin=Sh.fin;a.pow=(Sh.pow+Ph.pow)/2;a.pas=Pa.pas;a.ctl=D.ctl;a.bal=(D.bal+Ph.bal)/2;a.def=Df.def;a.stm=Ph.stm}
+let CPD=null;
+function cpFill(){const sel=$('cpPick'),cur=sel.value;sel.innerHTML='<option value="">Nobody</option>'+CPL.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} · ${p.pos=='GK'?'GK':p.pos} · ${p.o}</option>`).join('');sel.value=CPL.some(p=>p.id==cur)?cur:(lsGet('cpPick')||'');if(!CPL.some(p=>p.id==sel.value))sel.value='';cpInfo()}
+function cpInfo(){const p=CPL.find(q=>q.id==$('cpPick').value);$('cpEdit').hidden=!p;$('cpCtl').disabled=!p;
+  $('cpInfo').innerHTML=p?`${face(p.name,CLUBS[+$('qc0').value][3],CLUBS[+$('qc0').value][4],34,p.look)} <b>${esc(p.name)}</b> plays for ${esc(CLUBS[+$('qc0').value][1])} at ${({FWD:'striker',WNG:'winger',MID:'midfield',DEF:'centre-back',GK:'in goal'})[p.pos]}, wearing #${p.no}.`:CPL.length?'Pick one of your players to add to your team.':'Make your own footballer with his own ratings and look, then add him to any team.'}
+function cpOpen(id){const src=id?CPL.find(p=>p.id==id):null;CPD=src?JSON.parse(JSON.stringify(src)):{id:Math.random().toString(36).slice(2,9),name:'',pos:'FWD',no:9,st:{pac:75,sho:75,pas:75,dri:75,def:45,phy:70,gk:70},look:null};
+  $('cpT').textContent=src?`Edit ${src.name}`:'Create a player';$('cpName').value=CPD.name;$('cpPos').value=CPD.pos;$('cpNo').value=CPD.no;$('cpDel').hidden=!src;cpDraw();show('cpEd')}
+function cpDraw(){const p=CPD,gk=p.pos=='GK',keys=gk?['gk']:['pac','sho','pas','dri','def','phy'];
+  $('cpStats').innerHTML=keys.map(k=>`<div class="grp"><b>${CPST[k]}: <span id="cpv_${k}">${p.st[k]}</span></b><input type="range" min="30" max="99" step="1" value="${p.st[k]}" data-st="${k}"></div>`).join('');
+  $('cpStats').querySelectorAll('[data-st]').forEach(r=>r.oninput=()=>{p.st[r.dataset.st]=+r.value;$('cpv_'+r.dataset.st).textContent=r.value;cpHead()});cpHead()}
+function cpHead(){const p=CPD;p.o=cpOvr(p);$('cpOvr').textContent=p.o;const nm=unameClean($('cpName').value)||'New player';const lk=p.look||lookDefault(nm,p.pos=='GK'?'DEF':p.pos);
+  $('cpFace').innerHTML=face(nm,'#2a6fdb','#ffffff',110,lk);$('cpPosT').textContent=({FWD:'Striker',WNG:'Winger',MID:'Midfielder',DEF:'Defender',GK:'Goalkeeper'})[p.pos];
+  const keys=p.pos=='GK'?['gk']:['pac','sho','pas','dri','def','phy'];$('cpAll').value=Math.round(keys.reduce((a,k)=>a+p.st[k],0)/keys.length);$('cpAllV').textContent=$('cpAll').value}
+$('cpName').oninput=cpHead;$('cpPos').onchange=()=>{CPD.pos=$('cpPos').value;cpDraw()};$('cpNo').oninput=()=>{const v=Math.round(+$('cpNo').value);if(v>=1&&v<=99)CPD.no=v};
+$('cpAll').oninput=()=>{const v=+$('cpAll').value;for(const k of CPD.pos=='GK'?['gk']:['pac','sho','pas','dri','def','phy'])CPD.st[k]=v;cpDraw()};
+$('cpLook').onclick=()=>{CPD.name=unameClean($('cpName').value)||'New player';const lk=Object.assign(lookDefault(CPD.name,CPD.pos=='GK'?'DEF':CPD.pos),CPD.look||{},{no:CPD.no});CU={mode:'cp',name:CPD.name,lk};
+  $('cuT').textContent=`Look · ${CPD.name}`;$('cuGo').textContent='Done';const sel=$('cuCel');sel.innerHTML=$('mycel').innerHTML;sel.options[0].textContent='Mix it up (varies)';sel.value=lk.cel||'';$('cuNo').value=lk.no;$('cuHt').value=lk.ht;custDraw();show('cust')};
+$('cpSave').onclick=()=>{const nm=($('cpName').value||'').replace(/[,:|]/g,' ').replace(/\s+/g,' ').trim().slice(0,22);if(nm.length<2){$('cpName').focus();$('cpName').placeholder='Give him a name first';return}
+  CPD.name=nm;CPD.no=cl(Math.round(+$('cpNo').value||CPD.no||9),1,99);CPD.o=cpOvr(CPD);if(CPD.look)CPD.look.no=CPD.no;const i=CPL.findIndex(p=>p.id==CPD.id);if(i>=0)CPL[i]=CPD;else CPL.push(CPD);cpSaveAll();
+  for(const k in FACES)delete FACES[k];lsSet('cpPick',CPD.id);show('quick');cpFill();$('cpPick').value=CPD.id;cpInfo()};
+$('cpDel').onclick=()=>{CPL=CPL.filter(p=>p.id!=CPD.id);cpSaveAll();show('quick');cpFill()};
+$('cpBack').onclick=()=>{show('quick');cpFill()};
+$('cpNew').onclick=()=>cpOpen(null);$('cpEdit').onclick=()=>cpOpen($('cpPick').value);
+$('cpPick').onchange=()=>{lsSet('cpPick',$('cpPick').value);cpInfo()};
+// the created player's squad for this one match: he takes the slot for his position in your XI
+function cpSquad(ci,p,ctl){const sq=clubSquad(ci).map(x=>({...x})),slot=CPSLOT[p.pos]??9,out=sq[slot];sq.splice(slot,1,{n:p.name,o:p.o,g:GRP[slot],me:ctl?1:0,cp:p.id});if(out)sq.push(out);return sq}
 /* ---------- username & loading screen ---------- */
 let UNAME=lsGet('uname')||'';
 function unameClean(v){return String(v||'').replace(/\s+/g,' ').trim().slice(0,16)}
@@ -3261,13 +3360,15 @@ $('mpN2').oninput=()=>{const v=unameClean($('mpN2').value);if(v)lsSet('p2name',v
 /* ---------- loop & boot ---------- */
 let last=0,acc=0;
 function frame(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
-  {const lu=$('lineup'),want=!!(G&&G.ph=='intro'&&G.intro&&G.intro.st=='line'&&(scr=='play'||scr=='hl'));if(!lu.hidden&&!want)lu.hidden=true;else if(lu.hidden&&want)showLineup(true)}
-  if(scr=='world'||scr=='wpanel'){if(R3.el&&R3.el.style.display!='none')R3.el.style.display='none';if(scr=='world')worldStep(dt);drawWorld(dt);hud2();requestAnimationFrame(frame);return}
+  try{const lu=$('lineup'),want=!!(G&&G.ph=='intro'&&G.intro&&G.intro.st=='line'&&(scr=='play'||scr=='hl'));if(!lu.hidden&&!want)lu.hidden=true;else if(lu.hidden&&want)showLineup(true)}catch(e){}
+  if(scr=='world'||scr=='wpanel'){try{if(R3.el&&R3.el.style.display!='none')R3.el.style.display='none';if(scr=='world')worldStep(dt);drawWorld(dt);hud2()}catch(e){console.error(e)}requestAnimationFrame(frame);return}
   if(G&&G.gst){try{mpGuestTick(dt);draw(dt);hud()}catch(e){console.error(e)}requestAnimationFrame(frame);return}
   try{crowdTick(dt)}catch(e){}
-  try{if(scr=='play'&&G&&G.hx)mpPoll();if(scr=='play'||scr=='hl'){acc+=dt*(G&&G.spect?3:1);while(acc>=1/120){step(1/120);acc-=1/120;if(scr!='play'&&scr!='hl'){acc=0;break}}hlTick(dt)}if(scr=='play')mpHostTick(dt)}catch(e){acc=0;console.error(e);if(HL&&HL.kind=='syn'&&!HL.done){try{nextClip()}catch(e2){endHL()}}}
+  try{if(scr=='play'&&G&&G.hx)mpPoll();if(scr=='play'||scr=='hl'){acc+=dt*(G&&G.spect?(G.mgrW?G.wsp||1:3):1);while(acc>=1/120){step(1/120);acc-=1/120;if(scr!='play'&&scr!='hl'){acc=0;break}}hlTick(dt)}if(scr=='play')mpHostTick(dt)}catch(e){acc=0;console.error(e);if(HL&&HL.kind=='syn'&&!HL.done){try{nextClip()}catch(e2){endHL()}}}
   try{draw(dt);hud()}catch(e){console.error(e)}requestAnimationFrame(frame)}
 function start(d){
+  try{start0(d)}catch(e){console.error(e);try{G=null;ACT=null;newGame({bg:1});scr='menu';show('menu');$('load').hidden=!UNAME;if(!UNAME)loadScreen(false)}catch(e2){console.error(e2)}requestAnimationFrame(frame)}}
+function start0(d){
   d=d||{};
   if(d.v==4&&d.G&&d.S&&(d.G.gst||d.G.mpk=='online')){d.G.gst=0;d.G.hx=null;d.G.hcs=null;d.G.mpk=null}
   if(d.v==4&&d.G&&d.S){S=d.S;CARS=d.CARS||CARS;EDITS=d.EDITS||EDITS;ACT=d.act?CARS[d.act]:null;G=d.G;setDims(G.mode);setTeams(TEAM_ci(G,0),TEAM_ci(G,1));buildCrowd();layout();scr=d.scr=='play'?'pause':(d.scr||'menu');if(['tour','cer','newTour','wpanel','hl','press'].includes(scr))scr='menu';if(scr=='world'&&ACT&&ACT.world){scr='menu';setTimeout(openWorld,0)}if(scr=='world')scr='menu';if(scr=='hub')openHub(d.tab);else show(scr=='play'?null:scr)}
